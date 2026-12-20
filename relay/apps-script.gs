@@ -17,7 +17,7 @@ var HEADERS = ['Mã ghi nhận', 'Thời gian', 'Loại', 'Màn hình',
   'Số lần gặp', 'Trạng thái', 'Hướng dẫn xử lý bổ sung',
   'Ghi chú Admin', 'Ngày xử lý', 'Từ khóa / câu hỏi mẫu',
   'Đường menu liên quan', 'Duyệt học', 'Người duyệt', 'Ngày duyệt',
-  'Phiên bản kho kiến thức'];
+  'Phiên bản kho kiến thức', 'Sản phẩm'];
 // Mặc định dòng mới: Trạng thái=Mới, Duyệt học=Chưa duyệt. Chỉ dòng
 // Duyệt học=Duyệt + có Hướng dẫn xử lý bổ sung mới đủ điều kiện
 // học/phát hành sau kiểm trùng/lọc nhạy cảm; không tự đổi thành
@@ -40,11 +40,19 @@ function cleanCell(value, maxLength) {
 // 1.9.12: chỉ dòng Duyệt học=Duyệt (cột O) + có Hướng dẫn (cột J) mới
 // được phát hành cho addon. Admin chỉ cần điền J + đổi O; các cột còn
 // lại hệ thống tự điền/để trống. Giới hạn 200 mục/lần lấy.
-function approvedItemsFromValues(values) {
+var PRODUCTS = ['His 4.0 Chat Support', 'His L2&EMR - Hỗ trợ'];
+function productOf(row) {
+  var p = String((row && row.product) || '').trim();
+  if (!p) return PRODUCTS[0];
+  return PRODUCTS.indexOf(p) >= 0 ? p : '';
+}
+function approvedItemsFromValues(values, product) {
   var items = [];
   (values || []).forEach(function (row) {
     if (items.length >= 200) return;
     if (String(row[14] || '').trim() !== 'Duyệt') return;
+    var rowProduct = PRODUCTS.indexOf(String(row[18] || '').trim()) >= 0 ? String(row[18]).trim() : PRODUCTS[0];
+    if (product && rowProduct !== product) return;
     var guide = cleanCell(row[9], 5000);
     var question = cleanCell(row[4], 500);
     if (!guide || !question) return;
@@ -55,7 +63,8 @@ function approvedItemsFromValues(values) {
       guide: guide,
       menu: cleanCell(row[13], 200) || cleanCell(row[3], 200),
       version: cleanCell(row[17], 64),
-      approvedAt: cleanCell(row[16], 64)
+      approvedAt: cleanCell(row[16], 64),
+      product: rowProduct
     });
   });
   return items;
@@ -81,9 +90,11 @@ function doPost(e) {
       var approvedSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Ghi nhận')
         || SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
       var values = approvedSheet.getLastRow() > 1
-        ? approvedSheet.getRange(2, 1, approvedSheet.getLastRow() - 1, 18).getValues()
+        ? approvedSheet.getRange(2, 1, approvedSheet.getLastRow() - 1, 19).getValues()
         : [];
-      return out({ ok: true, items: approvedItemsFromValues(values) });
+      var reqProduct = productOf(body);
+      if (!reqProduct) return out({ ok: false, error: 'bad-product' });
+      return out({ ok: true, items: approvedItemsFromValues(values, reqProduct) });
     }
     if (!Array.isArray(body.rows)
         || body.rows.length < 1 || body.rows.length > 50) {
@@ -92,9 +103,10 @@ function doPost(e) {
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Ghi nhận')
       || SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
     if (sheet.getLastRow() === 0) sheet.appendRow(HEADERS);
+    else if (!String(sheet.getRange(1, 19).getValue() || '').trim()) sheet.getRange(1, 19).setValue('Sản phẩm');
     var rowById = {};
     if (sheet.getLastRow() > 1) {
-      sheet.getRange(2, 1, sheet.getLastRow() - 1, 18).getValues()
+      sheet.getRange(2, 1, sheet.getLastRow() - 1, 19).getValues()
         .forEach(function (values, index) {
           rowById[String(values[0])] = { row: index + 2, values: values };
         });
@@ -118,7 +130,7 @@ function doPost(e) {
             : (isSupport ? 'Nhờ admin hỗ trợ' : (row.kind === 'error' ? 'Lỗi' : 'Câu chưa có'))),
           safeCell(row.menu), safeCell(row.question, 500), safeCell(row.msgCode),
           safeCell(row.appVersion), Number(row.count) || 1, 'Mới', '', '', '', '',
-          safeCell(row.menu), 'Chưa duyệt', '', '', ''];
+          safeCell(row.menu), 'Chưa duyệt', '', '', '', productOf(row) || PRODUCTS[0]];
         sheet.appendRow(values);
         rowById[id] = { row: sheet.getLastRow(), values: values };
         added++; results.push({ hash: id, action: 'added' });
@@ -132,13 +144,14 @@ function doPost(e) {
       if (!found) {
         var newValues = [id, safeCell(row.at), 'Kiến thức Admin dạy', '', question, '',
           safeCell(row.appVersion), 1, row.status, guide, '', '', keywords, '',
-          'Chưa duyệt', '', '', ''];
+          'Chưa duyệt', '', '', '', productOf(row) || PRODUCTS[0]];
         sheet.appendRow(newValues);
         rowById[id] = { row: sheet.getLastRow(), values: newValues };
         added++; results.push({ hash: id, action: 'added' });
         return;
       }
       var current = found.values.slice();
+      while (current.length < 19) current.push('');
       // Đã phát hành/duyệt là quyết định Admin: retry/hủy muộn không hạ
       // trạng thái, không ghi đè Ghi chú Admin, Người duyệt, Ngày duyệt,
       // Ngày xử lý hay Phiên bản kho kiến thức.
@@ -160,8 +173,9 @@ function doPost(e) {
       current[8] = row.status;
       current[9] = nextGuide;
       current[12] = keywords;
+      current[18] = productOf(row) || current[18] || PRODUCTS[0];
       if (!current[14]) current[14] = 'Chưa duyệt';
-      sheet.getRange(found.row, 1, 1, 18).setValues([current]);
+      sheet.getRange(found.row, 1, 1, 19).setValues([current]);
       found.values = current;
       updated++; results.push({ hash: id, action: 'updated' });
     });

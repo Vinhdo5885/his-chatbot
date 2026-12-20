@@ -298,7 +298,7 @@ const BASE = {
       'Mã ghi nhận','Thời gian','Loại','Màn hình','Nội dung lỗi / câu hỏi đã lọc',
       'Mã MSG','Phiên bản addon','Số lần gặp','Trạng thái','Hướng dẫn xử lý bổ sung',
       'Ghi chú Admin','Ngày xử lý','Từ khóa / câu hỏi mẫu','Đường menu liên quan',
-      'Duyệt học','Người duyệt','Ngày duyệt','Phiên bản kho kiến thức']];
+      'Duyệt học','Người duyệt','Ngày duyệt','Phiên bản kho kiến thức','Sản phẩm']];
     const fakeSheet = {
       getLastRow: () => sheetData.length,
       appendRow: (row) => sheetData.push([...row]),
@@ -306,6 +306,8 @@ const BASE = {
         getValues: () => sheetData.slice(row - 1, row - 1 + rows)
           .map(values => values.slice(col - 1, col - 1 + cols)),
         setValues: (values) => { sheetData[row - 1] = [...values[0]]; },
+        getValue: () => sheetData[row - 1]?.[col - 1] || '',
+        setValue: (v) => { sheetData[row - 1][col - 1] = v; },
       }),
     };
     const gsCtx = { console,
@@ -543,7 +545,7 @@ const BASE = {
       'Mã ghi nhận','Thời gian','Loại','Màn hình','Nội dung lỗi / câu hỏi đã lọc',
       'Mã MSG','Phiên bản addon','Số lần gặp','Trạng thái','Hướng dẫn xử lý bổ sung',
       'Ghi chú Admin','Ngày xử lý','Từ khóa / câu hỏi mẫu','Đường menu liên quan',
-      'Duyệt học','Người duyệt','Ngày duyệt','Phiên bản kho kiến thức']];
+      'Duyệt học','Người duyệt','Ngày duyệt','Phiên bản kho kiến thức','Sản phẩm']];
     const fakeSheet = {
       getLastRow: () => sheetData.length,
       appendRow: (row) => sheetData.push([...row]),
@@ -551,6 +553,8 @@ const BASE = {
         getValues: () => sheetData.slice(row - 1, row - 1 + rows)
           .map(values => values.slice(col - 1, col - 1 + cols)),
         setValues: (values) => { sheetData[row - 1] = [...values[0]]; },
+        getValue: () => sheetData[row - 1]?.[col - 1] || '',
+        setValue: (v) => { sheetData[row - 1][col - 1] = v; },
       }),
     };
     const gsCtx = { console,
@@ -617,7 +621,7 @@ const BASE = {
       'Mã ghi nhận','Thời gian','Loại','Màn hình','Nội dung lỗi / câu hỏi đã lọc',
       'Mã MSG','Phiên bản addon','Số lần gặp','Trạng thái','Hướng dẫn xử lý bổ sung',
       'Ghi chú Admin','Ngày xử lý','Từ khóa / câu hỏi mẫu','Đường menu liên quan',
-      'Duyệt học','Người duyệt','Ngày duyệt','Phiên bản kho kiến thức']];
+      'Duyệt học','Người duyệt','Ngày duyệt','Phiên bản kho kiến thức','Sản phẩm']];
     const fakeSheet = {
       getLastRow: () => sheetData.length,
       appendRow: (row) => sheetData.push([...row]),
@@ -625,6 +629,8 @@ const BASE = {
         getValues: () => sheetData.slice(row - 1, row - 1 + rows)
           .map(values => values.slice(col - 1, col - 1 + cols)),
         setValues: (values) => { sheetData[row - 1] = [...values[0]]; },
+        getValue: () => sheetData[row - 1]?.[col - 1] || '',
+        setValue: (v) => { sheetData[row - 1][col - 1] = v; },
       }),
     };
     const gsCtx = { console,
@@ -806,7 +812,7 @@ const BASE = {
       'Mã ghi nhận','Thời gian','Loại','Màn hình','Nội dung lỗi / câu hỏi đã lọc',
       'Mã MSG','Phiên bản addon','Số lần gặp','Trạng thái','Hướng dẫn xử lý bổ sung',
       'Ghi chú Admin','Ngày xử lý','Từ khóa / câu hỏi mẫu','Đường menu liên quan',
-      'Duyệt học','Người duyệt','Ngày duyệt','Phiên bản kho kiến thức']];
+      'Duyệt học','Người duyệt','Ngày duyệt','Phiên bản kho kiến thức','Sản phẩm']];
     const fakeSheet = {
       getLastRow: () => sheetData.length,
       appendRow: (row) => sheetData.push([...row]),
@@ -814,6 +820,8 @@ const BASE = {
         getValues: () => sheetData.slice(row - 1, row - 1 + rows)
           .map(values => values.slice(col - 1, col - 1 + cols)),
         setValues: (values) => { sheetData[row - 1] = [...values[0]]; },
+        getValue: () => sheetData[row - 1]?.[col - 1] || '',
+        setValue: (v) => { sheetData[row - 1][col - 1] = v; },
       }),
     };
     const gsCtx = { console,
