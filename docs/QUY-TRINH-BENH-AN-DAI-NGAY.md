@@ -131,3 +131,11 @@ Khi hướng dẫn người dùng, phải xác định họ đang muốn:
 Không hướng dẫn nhầm quy trình giữa các trường hợp trên.
 
 Nếu người dùng hỏi về thao tác không có trong tài liệu, hãy thông báo chưa có hướng dẫn tương ứng trong Knowledge Base.
+
+## Bổ sung 20/12/2026 — tham số từ tài liệu Bệnh án dài ngày __1 (bản trùng quy trình, chỉ thêm phần mới)
+- `chonBADNketthuc`: 1 hiện cả BADN đã đóng để thêm lần khám, tự mở lại BA cũ và hiện nút Mở BA mới; 0 chỉ chọn BADN đang mở, đã đóng chỉ mở BA mới.
+- `chanDoiloaiBA`: 1 khóa đổi loại bệnh án khi đã ký số; 0 cho đổi loại BA.
+- `loadBAmau`: 1 nạp Mẫu bệnh án không ghi đè trường đã nhập; 0 ghi đè toàn bộ form.
+- `loadBAmautheotab`: 1 chỉ nạp mẫu vào tab đang mở; 0 nạp tất cả tab bệnh án.
+- `hienTTBAbosung`: 1 hiện nhóm thông tin bổ sung Trưởng khoa/Người làm BA; 0 ẩn.
+- Một bệnh nhân chỉ có 01 bệnh án dài ngày mạn tính trong năm. Quy trình khởi tạo/liên kết tái khám/đưa ra khỏi BA/đóng/bàn giao giữ nguyên các mục trên, không tạo bản HDSD trùng.
