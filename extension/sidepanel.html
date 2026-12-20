@@ -26,41 +26,17 @@
     display:flex; align-items:center; gap:10px; flex:0 0 auto; z-index:30;
   }
   header img{width:30px;height:30px;border-radius:50%;background:#fff;object-fit:cover}
-  /* 1.9.19 mascot SVG tach lop (mat/dau/tay/ban phim) giu dang robot
-     goc tai nghe HIS + man hinh mat cyan: idle nhay mat, thinking/
-     typing go phim tung tay, done gat dau, error lac dau. Khong con
-     transform toan anh. Trang tri: aria-hidden. */
-  .his-mascot{--mascot-glow:rgba(53,224,255,.0);width:46px;height:46px;flex:0 0 46px;line-height:0;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 2px rgba(53,224,255,.55)}
-  .his-mascot svg{width:46px;height:46px;display:block}
-  .mascot-head{transform-origin:48px 44px}
-  .mascot-eye{transform-origin:center;transform-box:fill-box}
-  .mascot-hand-l,.mascot-hand-r{transform-box:fill-box;transform-origin:center}
+  /* 1.9.45 mascot anh tinh: khong GIF/WebP dong, khong animation CSS.
+     Trang thai chi doi anh WebP tinh thinking/done/error; idle la SVG tinh. */
+  .his-mascot{position:relative;width:62px;height:46px;flex:0 0 62px;line-height:0;border-radius:23px;overflow:hidden;background:#fff;box-shadow:0 0 0 2px rgba(53,224,255,.55)}
+  .his-mascot svg{margin:0 auto;width:46px;height:46px;display:block}
+  .mascot-photo{position:absolute;inset:0;width:62px;height:46px;object-fit:cover;opacity:0;pointer-events:none}
+  .his-mascot[data-state="done"] .mascot-photo-done{opacity:1}
+  .his-mascot[data-state="error"] .mascot-photo-error{opacity:1}
+  .his-mascot[data-state="thinking"] .mascot-photo-thinking,.his-mascot[data-state="typing"] .mascot-photo-thinking{opacity:1}
+  .his-mascot[data-state="done"] svg,.his-mascot[data-state="error"] svg,.his-mascot[data-state="thinking"] svg,.his-mascot[data-state="typing"] svg{opacity:0}
   .mascot-mouth-error{opacity:0}
-  .his-mascot[data-state="idle"] .mascot-eye{animation:mascot-blink 3.6s ease-in-out infinite}
-  .his-mascot[data-state="idle"] .mascot-head{animation:mascot-head-idle 3.6s ease-in-out infinite}
-  .his-mascot[data-state="thinking"],.his-mascot[data-state="typing"]{animation:mascot-glow .72s ease-in-out infinite alternate}
-  .his-mascot[data-state="thinking"] .mascot-hand-l,.his-mascot[data-state="typing"] .mascot-hand-l{animation:mascot-type-l .34s ease-in-out infinite alternate}
-  .his-mascot[data-state="thinking"] .mascot-hand-r,.his-mascot[data-state="typing"] .mascot-hand-r{animation:mascot-type-r .34s ease-in-out infinite alternate}
-  .his-mascot[data-state="thinking"] .mascot-eye,.his-mascot[data-state="typing"] .mascot-eye{animation:mascot-eyes-down .68s ease-in-out infinite alternate}
-  .his-mascot[data-state="thinking"] .mascot-key,.his-mascot[data-state="typing"] .mascot-key{animation:mascot-key .34s steps(1) infinite alternate}
-  .his-mascot[data-state="thinking"] .mascot-key-b,.his-mascot[data-state="typing"] .mascot-key-b{animation-delay:.17s}
-  .his-mascot[data-state="done"] .mascot-head{animation:mascot-nod .55s ease-in-out 2}
-  .his-mascot[data-state="done"] .mascot-eye{animation:mascot-eyes-happy .55s ease-in-out 2}
-  .his-mascot[data-state="error"] .mascot-head{animation:mascot-head-shake .5s ease-in-out 2}
-  .his-mascot[data-state="error"] .mascot-mouth{opacity:0}
-  .his-mascot[data-state="error"] .mascot-mouth-error{opacity:1}
-  @keyframes mascot-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
-  @keyframes mascot-head-idle{0%,100%{transform:rotate(0)}50%{transform:rotate(-2deg) translateY(.6px)}}
-  @keyframes mascot-type-l{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(2.4px) rotate(3deg)}}
-  @keyframes mascot-type-r{from{transform:translateY(2.4px) rotate(4deg)}to{transform:translateY(0) rotate(-3deg)}}
-  @keyframes mascot-eyes-down{from{transform:translateY(0)}to{transform:translateY(1.6px)}}
-  @keyframes mascot-key{from{opacity:.35}to{opacity:1}}
-  @keyframes mascot-glow{from{box-shadow:0 0 0 2px rgba(53,224,255,.45)}to{box-shadow:0 0 10px 3px rgba(53,224,255,.95)}}
-  @keyframes mascot-nod{0%,100%{transform:rotate(0) translateY(0)}45%{transform:rotate(3deg) translateY(2.2px)}}
-  @keyframes mascot-eyes-happy{0%,100%{transform:scaleY(1)}45%{transform:scaleY(.55)}}
-  @keyframes mascot-head-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}65%{transform:rotate(6deg)}}
   body.admin-mode .his-mascot{box-shadow:0 0 0 2px rgba(245,158,11,.85)}
-  @media (prefers-reduced-motion: reduce){.his-mascot,.his-mascot svg,.his-mascot svg *{animation:none!important;transition:none!important}}
   header .titles{flex:1;min-width:0}
   header h1{font-size:15px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   header .sub{font-size:12px;opacity:.9;display:flex;align-items:center;gap:6px}
@@ -347,9 +323,9 @@
 <g class="mascot-hand-l"><path d="M32 70c-7 1-11 6-10 12 1 5 5 8 10 8l8-2-3-16Z" fill="#f4fbff" stroke="#7fb2c9" stroke-width="2"/><path d="M24 74c3-2 7-1 9 2" fill="none" stroke="#35b6d9" stroke-width="2.4" stroke-linecap="round"/></g>
 <g class="mascot-hand-r"><path d="M64 70c7 1 11 6 10 12-1 5-5 8-10 8l-8-2 3-16Z" fill="#f4fbff" stroke="#7fb2c9" stroke-width="2"/><path d="M72 74c-3-2-7-1-9 2" fill="none" stroke="#35b6d9" stroke-width="2.4" stroke-linecap="round"/></g>
 <g class="mascot-head"><path d="M24 34c2-15 12-24 24-24s22 9 24 24" fill="none" stroke="#17384f" stroke-width="5" stroke-linecap="round"/><rect x="25" y="16" width="46" height="42" rx="17" fill="#f4fbff" stroke="#9fc6d8" stroke-width="2"/><rect x="33" y="23" width="30" height="27" rx="11" fill="#071522"/><path class="mascot-eye" d="M39 37c1.6-3 5.4-3 7 0" fill="none" stroke="#35e0ff" stroke-width="3" stroke-linecap="round"/><path class="mascot-eye" d="M51 37c1.6-3 5.4-3 7 0" fill="none" stroke="#35e0ff" stroke-width="3" stroke-linecap="round"/><path class="mascot-mouth" d="M44 43c1.4 2 6.6 2 8 0" fill="none" stroke="#35e0ff" stroke-width="2.8" stroke-linecap="round"/><path class="mascot-mouth-error" d="M44 46c1.4-2 6.6-2 8 0" fill="none" stroke="#ffb020" stroke-width="2.8" stroke-linecap="round"/><circle cx="23" cy="38" r="10" fill="#0b3b5e" stroke="#35e0ff" stroke-width="2.6"/><text x="23" y="41" text-anchor="middle" font-size="6.5" font-weight="700" fill="#bff3ff">HIS</text><circle cx="73" cy="38" r="8" fill="#0b3b5e" stroke="#35e0ff" stroke-width="2.4"/></g>
-</svg></span>
+</svg><img class="mascot-photo mascot-photo-thinking" src="mascot-thinking.webp" alt="" width="62" height="46"><img class="mascot-photo mascot-photo-done" src="mascot-done.webp" alt="" width="62" height="46"><img class="mascot-photo mascot-photo-error" src="mascot-error.webp" alt="" width="62" height="46"></span>
   <div class="titles">
-    <h1>His 4.0 Chatbox Support <span class="ver" id="app-version">v1.9.24</span></h1>
+    <h1>His 4.0 Chatbox Support <span class="ver" id="app-version">v1.9.34</span></h1>
     <div class="sub"><span class="dot" aria-hidden="true"></span> <span id="his-status">Bản kiểm tra — đang kiểm tra tab HIS…</span></div>
     <div id="his-identity" hidden></div>
   </div>

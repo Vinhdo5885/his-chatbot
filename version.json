@@ -1,10 +1,10 @@
 {
-  "version": "1.9.24",
+  "version": "1.9.45",
   "highlights": [
     "Cập nhật XML sau duyệt bảo hiểm: đủ ý nghĩa Bảng 1-15, chọn Mã LK/cột/dòng, sửa ô, lưu, log và lỗi kiểm tra dữ liệu.",
     "Luồng Dược/vật tư: thầu, nhập/xuất trả/bổ sung/xuất trả lô NCC, kho khác, nhập khác, xuất khác/hủy, duyệt yêu cầu, khóa lô, tra cứu.",
     "Hiểu câu ngắn không dấu, viết tắt BHYT/BHXH/NCC/VT."
   ],
-  "notes": "Ban test 1.9.24-test (18/12/2026): day GitHub his-chatbot main ca 3 ban Chrome/Edge/Coc Coc, Release v1.9.24-test. Chua nghiem thu day du HIS that/Edge/Coc Coc that.",
+  "notes": "Ban test 1.9.45-test (21/12/2026): local, chua ZIP/Git/Mac/web/Chrome that.",
   "publishedAt": "2026-12-18T11:21:52+07:00"
 }
