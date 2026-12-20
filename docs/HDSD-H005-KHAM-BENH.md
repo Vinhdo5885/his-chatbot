@@ -32,7 +32,7 @@
 - H005006 Quản lý chỉ định thuốc, vật tư: kê thuốc/vật tư, thuốc mua ngoài, đơn mẫu/phác đồ/đơn cũ, thuốc còn sử dụng, trả thuốc; kiểm tra trùng, liều/cách dùng, đối tượng và các chặn như cận lâm sàng chưa hoàn thành, đã kết thúc khám, đã kê gần đây tùy cấu hình.
 - H005007 Xử trí khám bệnh: cho về/hẹn khám, chuyển viện, nhập viện, điều trị ngoại trú, tử vong và thông tin đi kèm từng loại; số giấy, vào sổ, chuyển viện phí, đóng bệnh án dài ngày khi xử trí phụ thuộc cấu hình.
 - H005008 Đổi công khám/phòng khám hiện tại của lượt khám (khác đổi ở Tiếp nhận và khác chuyển khám thêm).
-- H005009 Chuyển phòng khám, chuyển khám chính, khám thêm/khám chuyên khoa.
+- H005009 Chuyển phòng khám, chuyển khám chính, khám thêm/khám chuyên khoa. Bài học test thật BN TEST 2 tối 20/12/2026: chuyển phòng khám không in viện phí ở phòng chuyển đi; bác sĩ phòng chuyển đến xử lý phần viện phí/bảng kê của lượt khám.
 
 ### Khám sức khỏe, giám định, giấy tờ, hành chính
 

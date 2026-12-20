@@ -73,18 +73,24 @@ export function formatUnitAccount(unitCode, accountName) {
   return 'chưa khai mã đơn vị - chưa rõ tên tài khoản';
 }
 
+export const PRODUCTS = ["His 4.0 Chat Support", "His L2&EMR - Hỗ trợ"];
+// Payload cũ không có product = His 4.0; chuỗi lạ bị từ chối, không tin tự do.
+export function cleanProduct(raw) {
+  if (raw === undefined || raw === null || raw === "") return { ok: true, value: PRODUCTS[0] };
+  return PRODUCTS.includes(raw) ? { ok: true, value: raw } : { ok: false };
+}
 const ITEM_FIELDS = new Set([
-  "id", "question", "kind", "menu", "field", "msgCode",
+  "id", "question", "kind", "menu", "field", "msgCode", "product",
   "appVersion", "unitCode", "accountName", "support", "notifyRetry", "firstAt", "lastAt", "count",
 ]);
 
 const KNOWLEDGE_FIELDS = new Set([
-  "id", "question", "guide", "status", "stage", "appVersion", "unitCode", "accountName",
+  "id", "question", "guide", "status", "stage", "appVersion", "product", "unitCode", "accountName",
   "createdAt", "updatedAt", "revision", "notify", "notifyRetry",
 ]);
 
 const FEEDBACK_FIELDS = new Set([
-  "feedback_id", "request_id", "created_at", "addon_version", "feedback_type",
+  "feedback_id", "request_id", "created_at", "addon_version", "product", "feedback_type",
   "user_question", "ai_answer", "user_comment", "related_menu",
   "knowledge_reference", "processing_status", "admin_note", "resolution", "notifyRetry", "unitCode", "accountName",
 ]);
@@ -277,6 +283,8 @@ export function validateItem(raw, now = Date.now()) {
   }
   const account = cleanAccountName(raw.accountName);
   if (!account.ok) return { reason: account.sensitive ? "sensitive" : "invalid" };
+  const product = cleanProduct(raw.product);
+  if (!product.ok) return { reason: "invalid" };
   if (raw.support !== undefined && typeof raw.support !== "boolean") return { reason: "invalid" };
   if (raw.notifyRetry !== undefined && typeof raw.notifyRetry !== "boolean") return { reason: "invalid" };
   const firstAt = parseTimestamp(raw.firstAt, now);
@@ -305,7 +313,7 @@ export function validateItem(raw, now = Date.now()) {
       appVersion: raw.appVersion,
       firstAt: new Date(firstAt).toISOString(),
       lastAt: new Date(lastAt).toISOString(),
-      count: raw.count, unitCode, accountName: account.value, support: raw.support === true,
+      count: raw.count, product: product.value, unitCode, accountName: account.value, support: raw.support === true,
       notifyRetry: raw.notifyRetry === true,
     },
   };
@@ -353,6 +361,8 @@ export function validateFeedback(raw, now = Date.now()) {
   }
   const account = cleanAccountName(raw.accountName);
   if (!account.ok) return { reason: account.sensitive ? "sensitive" : "invalid" };
+  const product = cleanProduct(raw.product);
+  if (!product.ok) return { reason: "invalid" };
   const question = textField(raw.user_question, 500, true);
   const answer = textField(raw.ai_answer, 2000);
   const comment = textField(raw.user_comment, 1000);
@@ -370,7 +380,7 @@ export function validateFeedback(raw, now = Date.now()) {
       feedback_id: raw.feedback_id,
       request_id: raw.feedback_id,
       created_at: new Date(createdAt).toISOString(),
-      addon_version: raw.addon_version,
+      addon_version: raw.addon_version, product: product.value,
       feedback_type: raw.feedback_type,
       user_question: question.value,
       ai_answer: answer.value,
@@ -420,12 +430,14 @@ export function validateKnowledge(raw, now = Date.now()) {
   }
   const account = cleanAccountName(raw.accountName);
   if (!account.ok) return { reason: account.sensitive ? "sensitive" : "invalid" };
+  const product = cleanProduct(raw.product);
+  if (!product.ok) return { reason: "invalid" };
   if (containsSensitive(question.value) || containsSensitive(guide.value)) {
     return { reason: "sensitive" };
   }
   return { knowledge: {
     id: raw.id, question: question.value, guide: guide.value,
-    status: raw.status, stage: raw.stage, appVersion: raw.appVersion,
+    status: raw.status, stage: raw.stage, appVersion: raw.appVersion, product: product.value,
     createdAt: new Date(createdAt).toISOString(),
     updatedAt: new Date(updatedAt).toISOString(),
     revision: raw.revision, notify: raw.notify, notifyRetry: raw.notifyRetry === true,
@@ -497,6 +509,7 @@ export function renderItem(item, hash) {
     `- **Menu:** ${orNone(item.menu)}`,
     `- **Ô đang nhập:** ${orNone(item.field)}`,
     `- **Mã MSG:** ${item.msgCode || "(không có)"}`,
+    `- **Sản phẩm:** ${escapeMarkdown(item.product || PRODUCTS[0])}`,
     `- **Phiên bản addon:** ${escapeMarkdown(item.appVersion)}`,
     `- **Số lần hỏi:** ${item.count}`,
     `- **Lần đầu:** ${item.firstAt}`,
@@ -539,6 +552,7 @@ export function renderFeedback(item, hash) {
     `- **Loại:** ${FEEDBACK_TYPE_LABELS[item.feedback_type]} (${item.feedback_type})`,
     `- **Menu liên quan:** ${orNone(item.related_menu)}`,
     `- **Tham chiếu tri thức:** ${orNone(item.knowledge_reference)}`,
+    `- **Sản phẩm:** ${escapeMarkdown(item.product || PRODUCTS[0])}`,
     `- **Phiên bản addon:** ${escapeMarkdown(item.addon_version)}`,
     `- **Thời điểm:** ${item.created_at}`,
     `- **Trạng thái:** NEW`,
@@ -622,7 +636,7 @@ export function sheetRow(entry, isFeedback) {
   const item = entry.item;
   if (entry.type === 'knowledge') {
     return { hash: item.id, type: 'knowledge', at: item.updatedAt,
-      kind: 'Kiến thức Admin dạy', unitCode: item.unitCode || '', accountName: item.accountName || '',
+      kind: 'Kiến thức Admin dạy', product: item.product || PRODUCTS[0], unitCode: item.unitCode || '', accountName: item.accountName || '',
       question: `[${formatUnitAccount(item.unitCode, item.accountName)}] — ${item.question}`,
       guide: item.guide, keywords: item.question, menu: '', msgCode: '',
       appVersion: item.appVersion, count: 1, status: item.status,
@@ -630,14 +644,14 @@ export function sheetRow(entry, isFeedback) {
   }
   return isFeedback
     ? { hash: entry.hash, type: 'feedback', at: item.created_at,
-        kind: item.feedback_type, unitCode: item.unitCode || '', accountName: item.accountName || '',
+        kind: item.feedback_type, product: item.product || PRODUCTS[0], unitCode: item.unitCode || '', accountName: item.accountName || '',
         question: [`[${formatUnitAccount(item.unitCode, item.accountName)}] — ${item.user_question}`,
           item.user_comment ? `Góp ý: ${item.user_comment}` : '',
           `Loại phản hồi: ${FEEDBACK_TYPE_LABELS[item.feedback_type] || item.feedback_type}`]
           .filter(Boolean).join(' — ').slice(0, 500),
         menu: item.related_menu || '', msgCode: '', appVersion: item.addon_version,
         count: 1, status: 'NEW' }
-    : { hash: entry.hash, type: 'question', at: item.lastAt, kind: item.support ? 'Nhờ admin hỗ trợ' : item.kind,
+    : { hash: entry.hash, type: 'question', at: item.lastAt, kind: item.support ? 'Nhờ admin hỗ trợ' : item.kind, product: item.product || PRODUCTS[0],
         question: `[${formatUnitAccount(item.unitCode, item.accountName)}] — ${item.question}`, unitCode: item.unitCode || '', accountName: item.accountName || '', menu: item.menu || '', msgCode: item.msgCode || '',
         appVersion: item.appVersion, count: item.count, status: 'NEW' };
 }
@@ -656,26 +670,27 @@ export function telegramTexts(entries, isFeedback) {
     const row = sheetRow(entry, isFeedback);
     const code = shortRecordCode(entry.hash || row.hash || '');
     const unitLine = `🏥 ${formatUnitAccount(row.unitCode, row.accountName)}`;
+    const productLine = `🧩 Sản phẩm: ${row.product || PRODUCTS[0]}`;
     const plainQuestion = row.question.replace(/^\[[^\]]+\] —\s*/, '')
       .replace(/^Mã đơn vị: \d{5}(?: — [^—]+)? —\s*/, '').replace(/^Mã đơn vị: [^—]+—\s*/, '');
     if (isFeedback) {
-      blocks.push([`💬 Phản hồi`, unitLine,
+      blocks.push([`💬 Phản hồi`, productLine, unitLine,
         `❓ ${plainQuestion.slice(0, 300)}`,
         ...(row.menu ? [`🖥️ Màn hình: ${row.menu}`] : []),
         `🔖 ${code}`].join('\n'));
     } else if (row.kind === 'Nhờ admin hỗ trợ') {
       const question = plainQuestion.slice(0, 300);
-      blocks.push([`🚑 Nhờ admin hỗ trợ`, unitLine,
+      blocks.push([`🚑 Nhờ admin hỗ trợ`, productLine, unitLine,
         ...(row.menu ? [`🖥️ Màn hình: ${row.menu}`] : []),
         `❓ ${question}${row.msgCode ? ` (${row.msgCode})` : ''}`,
         `🔖 ${code}`].join('\n'));
     } else if (row.kind === 'error' || row.kind === 'Lỗi') {
-      blocks.push([`⚠️ Lỗi chưa có hướng dẫn`, unitLine,
+      blocks.push([`⚠️ Lỗi chưa có hướng dẫn`, productLine, unitLine,
         ...(row.menu ? [`🖥️ Màn hình: ${row.menu}`] : []),
         `❓ ${plainQuestion.slice(0, 300)}${row.msgCode ? ` (${row.msgCode})` : ''}`,
         `🔖 ${code}`].join('\n'));
     } else {
-      blocks.push([`❓ Câu chưa có trong kho`, unitLine,
+      blocks.push([`❓ Câu chưa có trong kho`, productLine, unitLine,
         ...(row.menu ? [`🖥️ Màn hình: ${row.menu}`] : []),
         `❓ ${plainQuestion.slice(0, 300)}`,
         `🔖 ${code}`].join('\n'));
@@ -690,6 +705,7 @@ export function telegramText(entries, isFeedback) {
 export function knowledgeTelegramTexts(entries) {
   const blocks = entries.map((entry) => [
     `📚 Kiến thức Admin dạy chờ duyệt`,
+    `🧩 Sản phẩm: ${entry.item.product || PRODUCTS[0]}`,
     `🏥 ${formatUnitAccount(entry.item.unitCode, entry.item.accountName)}`,
     `❓ ${entry.item.question.slice(0, 300)}`,
     `🔖 ${shortRecordCode(entry.item.id)}`,
@@ -906,8 +922,9 @@ export function sanitizeApprovedItems(rawItems) {
       guide: String(raw.guide || "").trim().slice(0, 5000),
       menu: String(raw.menu || "").trim().slice(0, 200),
       version: String(raw.version || "").trim().slice(0, 64),
+      product: cleanProduct(raw.product).ok ? cleanProduct(raw.product).value : "",
     };
-    if (!item.id || seen.has(item.id) || !item.question || !item.guide) continue;
+    if (!item.id || seen.has(item.id) || !item.question || !item.guide || !item.product) continue;
     if ([item.question, item.keywords, item.guide, item.menu]
       .some((text) => text && containsSensitive(text))) continue;
     seen.add(item.id);
@@ -920,7 +937,10 @@ export async function handleKnowledge(request, env, now = Date.now(), fetchFn = 
   if (isKnowledgeRateLimited(request.headers.get("cf-connecting-ip"), now)) {
     return jsonResponse(429, { ok: false, error: "too_many_requests", items: [] });
   }
-  if (knowledgeCache && now - knowledgeCache.at < KNOWLEDGE_CACHE_MS) {
+  const productParam = new URL(request.url).searchParams.get("product");
+  const product = cleanProduct(productParam);
+  if (!product.ok) return jsonResponse(400, { ok: false, error: "bad_product", items: [] });
+  if (knowledgeCache && knowledgeCache.product === product.value && now - knowledgeCache.at < KNOWLEDGE_CACHE_MS) {
     return jsonResponse(200, knowledgeCache.body,
       { "Cache-Control": "public, max-age=300" });
   }
@@ -932,16 +952,16 @@ export async function handleKnowledge(request, env, now = Date.now(), fetchFn = 
     const res = await fetchFn(env.SHEET_WEBHOOK_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ secret: env.SHEET_SECRET, action: "listApproved" }),
+      body: JSON.stringify({ secret: env.SHEET_SECRET, action: "listApproved", product: product.value }),
     });
     const data = res.status === 200 ? await res.json().catch(() => null) : null;
     if (!data || data.ok !== true || !Array.isArray(data.items)) {
       return jsonResponse(502, { ok: false, error: "sheet_unavailable", items: [] });
     }
-    const body = { ok: true, version: 1,
-      items: sanitizeApprovedItems(data.items),
+    const body = { ok: true, version: 1, product: product.value,
+      items: sanitizeApprovedItems(data.items).filter((item) => item.product === product.value),
       updatedAt: new Date(now).toISOString() };
-    knowledgeCache = { at: now, body };
+    knowledgeCache = { at: now, body, product: product.value };
     return jsonResponse(200, body, { "Cache-Control": "public, max-age=300" });
   } catch {
     return jsonResponse(502, { ok: false, error: "sheet_unavailable", items: [] });

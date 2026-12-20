@@ -2006,6 +2006,9 @@ function needText(question) {
 // [id, strong, điều kiện trên câu đã chuẩn hoá]. Thứ tự: Admin, tình
 // huống cụ thể, rồi từng phân hệ từ hẹp tới rộng.
 const NEED_RULES = [
+  ['quy-trinh-mot-bn-bhyt', true, (q) => /quy trinh (1|mot) (benh nhan|bn) bhyt/.test(q) || (/tiep nhan/.test(q) && /ke thuoc/.test(q) && /cls|can lam sang/.test(q) && /(giay nghi|bang ke|duyet bao hiem)/.test(q))],
+  ['admin-hmis-dich-vu-phong', false, (q) => /cau hinh dich vu moi/.test(q) || (/dich vu moi/.test(q) && /(khong chi dinh|khong hien|thieu gi|cau hinh)/.test(q))],
+  ['loi-chi-dinh-cls-thuoc-ket-thuc', true, (q) => /(khong thay dich vu|khong hien dich vu|khong thay.*(dien cham|x quang|xquang)|khong chi dinh duoc|chi dinh.*khong (duoc|luu duoc)|dich vu chua cau hinh phong thuc hien|lanh dao khoa.*(trong|khong co du lieu|khong hien)|tai khoan kham benh khong phai bac si|khong co chung chi hanh nghe|doi tuong kcb.*(tyt|tram y te|1\.2|mac dinh))/.test(q) || (/dich vu/.test(q) && /(anh xa|map)/.test(q) && /(bhyt|cong|tyt|tram y te)/.test(q))],
   ['admin-dashboard-tao', false, (q) => /(tao|lap|dung|them moi)/.test(q) && /(dashboard|bang dieu khien)/.test(q) && !/(tien ich|bieu do|chi so|bang du lieu)/.test(q)],
   ['admin-cau-hinh-bhxh', false, (q) => /cong bao hiem xa hoi/.test(q) && /(ket noi|khai|cau hinh|thiet lap|tai khoan)/.test(q)],
   ['admin-hmis-nhan-vien-nguoi-dung', false, (q) => /\b(tao|them|lap|mo)\b/.test(q) && /(tai khoan|nguoi dung)/.test(q)],
@@ -2065,6 +2068,8 @@ const NEED_RULES = [
     || (/(chuyen|gui)/.test(q) && /(tuyen tren|vien khac|benh vien khac)/.test(q))],
   // 1.9.5: kê thuốc/vật tư KÈM xét nghiệm là tab riêng ở Cận lâm sàng
   // (195-cls-ke-thuoc-kem-xet-nghiem), không phải kê đơn lượt khám.
+  ['cau-hinh-mot-thuoc-ke-thanh-cong', true, (q) => /(quy trinh cau hinh|cau hinh).*(1|mot) thuoc.*ke|them thuoc moi.*ke bhyt|cac thuoc.*cau hinh.*ke duoc|(tai sao|sao|vi sao).*khong ke duoc thuoc|khong ke duoc thuoc|ke thuoc khong (duoc|luu duoc)/.test(q)],
+  ['kho-thuoc-ke-khong-hien-khong-du-lieu', true, (q) => /(loai tt|layttbangmap|themthuocdmdoituong)/.test(q) || /thong tin ke thuoc bi thieu/.test(q)],
   ['h005-chi-dinh-thuoc-vat-tu', true, (q) => !/(quay thuoc|phat thuoc|cap phat|kho|nha cung cap|tra cuu|mua ngoai|lien thong|(kem|theo).*(xet nghiem|dich vu xn))/.test(q)
     && (/\bke (don|thuoc)\b/.test(q) || /cho thuoc ve/.test(q) || /viet don thuoc/.test(q)
       || /(thuoc ve uong|thuoc ve nha|don thuoc ve)/.test(q))],
@@ -2101,13 +2106,18 @@ const NEED_RULES = [
     && /(xin cap|du tru|sap het|thieu thuoc|nhu cau|cap them)/.test(q) && !/duyet/.test(q)],
   ['lt-bc-tt22', false, (q) => /bao cao/.test(q) && /(thong tu 22|tt22|lien thong)/.test(q)],
   ['faq-bao-cao-xuat-nhap-ton', false, (q) => /bao cao/.test(q) && /xuat nhap ton|nhap xuat ton/.test(q)],
+  // 1.9.44: cấu hình dịch vụ mới/không thấy dịch vụ khi chỉ định
+  // 1.9.43: khách vãng lai/khách lẻ/thu tiền tự do là luồng riêng
+  // (1.9.33), phải thắng luật thu tiền chung của bot22-thanh-toan.
+  // needText đổi "khach" thành "benh nhan" nên mẫu dùng dạng đã đổi.
+  ['thu-tien-khach-vang-lai', true, (q) => /(vang lai|thu tien tu do|benh nhan le\b|ban thuoc benh nhan)/.test(q)],
   ['bot22-thu-phi-khong-thay-bn', false, (q) => /(thu|thanh toan|vien phi)/.test(q) && /khong (tim thay|thay)/.test(q)],
   // Thanh toán rõ thắng clarify "khám xong bước tiếp"; "đã thanh
   // toán/đổi công" là tình huống khác, không nuốt.
   // 1.9.5: thu tiền bán thuốc/nhà thuốc là màn hình riêng
   // (195-vp-thu-vien-phi-nha-thuoc), không phải thu viện phí bệnh nhân.
   ['bot22-thanh-toan', true, (q) => /(thanh toan|thu vien phi|thu tien)/.test(q)
-    && !/(tra cuu|\bqr\b|khong tim thay|no vien phi|hoa don|da thanh toan|doi cong|ban thuoc|nha thuoc)/.test(q)],
+    && !/(tra cuu|\bqr\b|khong tim thay|no vien phi|hoa don|da thanh toan|doi cong|ban thuoc|nha thuoc|vang lai|thu tien tu do|benh nhan le\b)/.test(q)],
   ['quet-giay-to', false, (q) => /quet/.test(q) && /(can cuoc|cccd|the|giay to|\bqr\b)/.test(q)],
   ['sinh-ton', false, (q) => /(mach|huyet ap|nhiet do|sinh ton|nhip tho)/.test(q)
     && /(nhap|ghi|dien|do|chi so)/.test(q) && !/(loi|bi chan)/.test(q)],
@@ -2274,6 +2284,12 @@ function chatContextFamily() {
 }
 function recordChatContext(result) {
   if (!result) return;
+  // Lời mời hướng dẫn từng chặng chỉ sống ở lượt ngay sau quy trình.
+  // Một đáp án khác, kể cả đáp án không có ý định/menu để ghi ngữ cảnh
+  // mới, phải đóng lời mời cũ để câu "ok" sau đó không đổ lại 5 chặng.
+  if (result.intent?.id !== 'quy-trinh-kham-bhxh' && chatSessionContext) {
+    chatSessionContext.workflowConsentPending = false;
+  }
   if (result.pendingBranches?.length) {
     chatSessionContext = { ...(chatSessionContext || {}), pendingBranches: result.pendingBranches,
       admin: adminUnlocked() };
@@ -2286,7 +2302,9 @@ function recordChatContext(result) {
   const same = Boolean(result.intent?.id) && chatSessionContext?.intent?.id === result.intent.id;
   chatSessionContext = { intent: result.intent || null, title: result.title || result.intent?.title || '',
     menuPath: result.menuPath || null, route: result.route || null, admin: adminUnlocked(),
-    stage: result.contextStage || (same ? chatSessionContext.stage || 'start' : 'start') };
+    stage: result.contextStage || (same ? chatSessionContext.stage || 'start' : 'start'),
+    workflowConsentPending: result.intent?.id === 'quy-trinh-kham-bhxh'
+      && !result.workflowConsentResolved };
 }
 // Trả lời ngắn cho câu hỏi lại vừa rồi ("phòng khám", "XN", "chuyển
 // viện"): chỉ khi khớp đúng một nhánh đang chờ và câu ngắn.
@@ -2330,10 +2348,104 @@ function contextStageIntent(q) {
   }
   return null;
 }
-const FOLLOWUP_SIGNALS = /(da mo (man hinh|duoc|roi)|mo man hinh roi|dang o man hinh|^vao roi$|vao duoc roi|khong thay nut|khong thay menu|nut do|da luu|luu roi|luu o dau|nut luu|bam luu|da nhap xong|nhap xong|da xong roi|tiep theo|roi sao nua|sao nua|buoc tiep|kiem tra ket qua|khong co quyen|chon nham|muon sua lai|sua lai the nao|muon huy|huy the nao|^(roi|sau do|tiep theo|da roi|xong roi|vao roi|nhap xong)$)/;
+const FOLLOWUP_SIGNALS = /(da mo (man hinh|duoc|roi)|mo man hinh roi|dang o man hinh|^vao roi$|vao duoc roi|vao roi.*bam nut nao|bam nut nao|khong thay nut|khong thay menu|nut do|da luu|luu roi|luu o dau|nut luu|bam luu|da nhap xong|nhap xong|da xong roi|xong roi.*(lam gi|tiep theo|sao nua)|tiep theo|roi sao nua|sao nua|buoc tiep|kiem tra ket qua|khong co quyen|chon nham|muon sua lai|sua lai the nao|muon huy|huy the nao|^(roi|sau do|tiep theo|da roi|xong roi|vao roi|nhap xong)$)/;
+
+// 1.9.25: chuyển chặng nghiệp vụ. Câu hỏi đã nêu rõ chặng vừa xong
+// thì đi thẳng chặng kế, không hỏi lại; câu trơ trọi dùng ngữ cảnh.
+function workflowTransitionResult(question) {
+  const q = needText(question);
+  const ctxId = chatSessionContext?.intent?.id || '';
+  const done = /(xong|roi|da luu|luu roi|nhap xong|tiep theo|lam gi tiep|sao nua)/.test(q);
+  if (!done) return null;
+  const make = (intentId, title, steps, stage='opened') => {
+    const intent = intentById(intentId);
+    const base = intent ? stepIntentResult(intent, 0, question) : { kind:'guide' };
+    const text = numberedSteps(steps).join('\n');
+    return { ...base, intent: intent || base.intent, title, text, html: richText(text),
+      status:'answered', contextStage:stage, hasSteps:true };
+  };
+  if ((/tiep nhan/.test(q) && /(nhap xong|luu roi|da luu|xong)/.test(q)) || (/tiep-nhan/.test(ctxId) && /(nhap xong|luu roi|da luu|xong roi)/.test(q))) {
+    return make('kham-benh-tong-quat', 'Tiếp nhận xong, khám bệnh', [
+      'Bấm Lưu ở màn hình Tiếp nhận và kiểm tra số thứ tự, phòng khám.',
+      'Vào Ngoại trú → Khám bệnh.',
+      'Tìm và mở đúng bệnh nhân vừa tiếp nhận theo số thứ tự hoặc họ tên; đối chiếu năm sinh và phòng khám.',
+      'Nhập diễn biến, khám lâm sàng, bệnh chính và bệnh kèm theo mã ICD.',
+      'Cần cận lâm sàng thì chỉ định CLS, chờ và đọc kết quả trong lượt khám.',
+      'Kê thuốc, vật tư: chọn thuốc, số lượng, liều dùng và cách dùng.',
+      'Kiểm tra đơn thuốc, chọn hướng xử trí, bấm Lưu rồi Kết thúc khám.',
+      'In đơn thuốc, phiếu khám và hướng bệnh nhân sang thu phí hoặc lãnh thuốc.']);
+  }
+  if (/(ke thuoc|ke don)/.test(q) || (/chi-dinh-thuoc/.test(ctxId) && done)) {
+    return make('h005-ket-thuc-kham', 'Kê thuốc xong, kết thúc khám', [
+      'Kiểm tra lại thuốc, số lượng, liều dùng, cách dùng và chẩn đoán.',
+      'Chọn hướng xử trí, bấm Lưu để lưu lượt khám và đơn thuốc.',
+      'Bấm Kết thúc khám, đọc thông báo hệ thống trả về.',
+      'In đơn thuốc, phiếu khám; hướng bệnh nhân sang thu phí phần phải trả rồi lãnh thuốc.'], 'saved');
+  }
+  if (/ket thuc kham/.test(q) || (/ket-thuc-kham/.test(ctxId) && done)) {
+    return make('195-vp-duyet-bao-hiem', 'Kết thúc khám xong, thu phí và duyệt bảo hiểm', [
+      'Vào Viện phí và bảo hiểm, mở Duyệt bảng kê hoặc Thu viện phí theo phân quyền của đơn vị.',
+      'Tìm đúng bệnh nhân, kiểm tra dịch vụ, thuốc và số tiền người bệnh phải trả.',
+      'Thu tiền, in biên lai hoặc phiếu thu nếu có khoản phải thu.',
+      'Hoàn tất viện phí rồi chuyển hồ sơ sang Duyệt bảo hiểm để kiểm tra và duyệt.'], 'saved');
+  }
+  if (/(duyet bao hiem|duyet bhyt|duyet bh)/.test(q) || (/vp-duyet-bao-hiem/.test(ctxId) && done)) {
+    return make('xml-truoc-bhxh', 'Duyệt bảo hiểm xong, gửi BHXH', [
+      'Kiểm tra hồ sơ đã duyệt bảo hiểm và dữ liệu XML; sửa lỗi ở chức năng nghiệp vụ gốc nếu còn sai.',
+      'Vào chức năng gửi hồ sơ, XML lên cổng BHXH của đơn vị.',
+      'Chọn đúng hồ sơ đã duyệt, bấm Gửi và chờ hệ thống trả kết quả.',
+      'Mở Log kết quả gửi để kiểm tra thành công hay lỗi; hồ sơ lỗi thì sửa đúng nguyên nhân rồi gửi lại.'], 'saved');
+  }
+  return null;
+}
+
+// 1.9.26: sau quy trình 9 bước, đồng ý rộng -> 5 tin chặng riêng lấy
+// kịch bản His 4.0 sẵn có; từ chối -> câu chốt, không đổ thêm.
+function workflowConsentResult(question) {
+  if (chatSessionContext?.intent?.id !== 'quy-trinh-kham-bhxh'
+      || !chatSessionContext.workflowConsentPending) return null;
+  // Chỉ nhận trọn câu đồng ý/từ chối ngắn ở lượt ngay sau lời mời.
+  // Không khớp tiền tố: "Danh mục thuốc ở đâu?" không phải "dạ",
+  // "Còn thuốc trong kho không?" không phải "có", và câu hỏi mới phải
+  // đi tiếp qua bộ khớp ý định thông thường.
+  chatSessionContext.workflowConsentPending = false;
+  const q = needText(question);
+  if (/^(?:khong|thoi|khoi|bo qua|chua can|khong can|de sau|de luc khac|tam thoi (?:khong|chua can)|khong muon)(?: (?:dau|a|nhe|khoi|xem|luc nay|bay gio|huong dan|chi tiet|tung buoc|tung chang|tung khau))*$/.test(q)) {
+    return { kind:'guide', status:'answered', intent: chatSessionContext.intent,
+      workflowConsentResolved: true,
+      title:'Quy trình tiếp nhận đến duyệt bảo hiểm ngoại trú',
+      text:'Dạ, khi nào cần hướng dẫn từng chặng anh/chị cứ hỏi riêng tiếp nhận, khám bệnh, kết thúc khám, thu phí hoặc duyệt bảo hiểm, tôi hướng dẫn tiếp nhé.' };
+  }
+  // Đồng ý rộng nhưng câu phải chỉ gồm từ đồng ý/yêu cầu hướng dẫn
+  // chung. Có tên chức năng hay đối tượng mới (danh mục, thuốc, kho...)
+  // là câu hỏi mới, không phải đồng ý với lời mời vừa rồi.
+  const consentOnly = /^(?:ok|oke|u|uh|um|o|co|duoc|dong y|yes|yep|vang|da|roi|tiep tuc|tiep theo|tiep|huong dan|chi tiet|chi|lam sao|lam di|lam|bat dau|muon|can|gui|het|luon|noi|di|theo|quy trinh|tung buoc|tung chang|tung khau|cac chang|cac buoc|buoc|chang|khau|cho|giup|xin|toi|minh|em|anh|ban|a|nhe|chu|nua|gi|ntn|the nao|the thi|vay|on|sao|[0-9]+)(?: (?:ok|oke|u|uh|um|o|co|duoc|dong y|yes|yep|vang|da|roi|tiep tuc|tiep theo|tiep|huong dan|chi tiet|chi|lam sao|lam di|lam|bat dau|muon|can|gui|het|luon|noi|di|theo|quy trinh|tung buoc|tung chang|tung khau|cac chang|cac buoc|buoc|chang|khau|cho|giup|xin|toi|minh|em|anh|ban|a|nhe|chu|nua|gi|ntn|the nao|the thi|vay|on|sao|[0-9]+))*$/.test(q);
+  const consentSignal = /(?:^| )(?:ok|oke|u|uh|um|o|co|duoc|dong y|yes|yep|vang|da|roi|tiep|huong dan|chi tiet|chi|lam|bat dau|muon|can|gui|di|ntn|the nao|tung buoc|tung chang|tung khau)(?: |$)/.test(q);
+  if (!consentOnly || !consentSignal) return null;
+  const stages = [
+    ['Chặng 1/5 — Tiếp nhận', 'bot22-tiep-nhan-bhyt'],
+    ['Chặng 2/5 — Khám bệnh, CLS và kê thuốc', 'kham-benh-tong-quat'],
+    ['Chặng 3/5 — Kết thúc khám', 'h005-ket-thuc-kham'],
+    ['Chặng 4/5 — Thu viện phí', 'bot22-thanh-toan'],
+    ['Chặng 5/5 — Duyệt bảo hiểm, XML và Log', '195-vp-duyet-bao-hiem']];
+  const extraMessages = stages.map(([label, id]) => {
+    const intent = intentById(id);
+    const r = intent ? stepIntentResult(intent, 0, question) : null;
+    return { text: label + '\n' + (r?.text || 'Chưa có kịch bản chi tiết cho chặng này trong kho His 4.0.'), result: r };
+  });
+  return { kind:'guide', status:'answered', intent: chatSessionContext.intent,
+    workflowConsentResolved: true,
+    title:'Hướng dẫn từng chặng quy trình ngoại trú',
+    text:'Dạ, tôi gửi hướng dẫn chi tiết từng chặng, mỗi chặng một tin riêng ngay dưới đây.',
+    extraMessages };
+}
 function contextFollowupResult(question) {
   const q = needText(question);
   const ctx = chatSessionContext;
+  const consent = workflowConsentResult(question);
+  if (consent) return consent;
+  const transition = workflowTransitionResult(question);
+  if (transition) return transition;
   const stage = ctx ? contextStageIntent(q) : null;
   if (stage && (FOLLOWUP_SIGNALS.test(q) || q.split(' ').length <= 12)) {
     return stepIntentResult(stage, 0, question);
@@ -2487,6 +2599,7 @@ function chatbotAnswerDetailedInner(question, forcedKind) {
   // Kiến thức đã duyệt thắng kho cũ/Smart Menu/AI khi khớp chắc.
   const approved = approvedKnowledgeResult(question, admin);
   if (approved) return approved;
+  if (!forcedKind) { const consent = workflowConsentResult(question); if (consent) return consent; const transition = workflowTransitionResult(question); if (transition) return transition; }
   // 1.9.2: nhu cầu công việc rõ (động từ + đối tượng) tới ý định chọn
   // lọc trước vị trí menu/FAQ/KB; ý định cũ khớp khác chỉ bị ghi đè khi
   // luật strong. Câu nối tiếp không ý định rõ mới dùng ngữ cảnh phiên;
@@ -5133,6 +5246,7 @@ async function processChatbotQuestion(q, options = {}) {
     appendChat('His 4.0', `Chưa có hướng dẫn cho câu này${missRecorded ? ', đã ghi vào hàng chờ trên máy' : ''}. AI chưa được cấu hình trên bản cài này. Bạn mở Cài đặt, chọn API HIS trên Mac của tôi, dán khóa truy cập rồi lưu lại nhé.`);
   }
   appendChat('His 4.0', result.text, result);
+  for (const extra of result.extraMessages || []) appendChat('His 4.0', extra.text, { ...(extra.result || {}), typewriter: true, question: q });
 }
 
 
