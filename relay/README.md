@@ -262,3 +262,8 @@ Nếu đồng bộ báo lỗi, xem bảng dưới (addon có thể chỉ hiện 
   `existing`.
 - Test mock đầy đủ (không mạng thật): `hidden_files/test-v1.4.2-relay.mjs` trong
   thư mục dự án, chạy bằng Node; phản hồi: `node tests/test-feedback.js`.
+## Phân biệt sản phẩm His L2&EMR / His 4.0 (19/12/2026, chưa deploy)
+- Addon His L2&EMR gửi `product='His L2&EMR - Hỗ trợ'` trong mọi payload support/items/feedback/knowledge và `GET /knowledge?product=...`; payload cũ không có product mặc định `His 4.0 Chat Support`. Relay chỉ nhận đúng 2 giá trị allowlist, chuỗi lạ bị từ chối.
+- Sheet thêm cột S **Sản phẩm** (A:R cũ giữ nguyên, Apps Script tự ghi tiêu đề S1 nếu trống); Telegram mọi loại 🚑⚠️❓💬📚 hiện dòng `🧩 Sản phẩm: ...`.
+- Kiến thức đã duyệt chỉ trả đúng sản phẩm addon hỏi; dòng cũ cột S trống tính là His 4.0.
+- Chưa deploy: cần dán relay-bundle mới vào Cloudflare Deploy + dán apps-script mới, triển khai phiên bản web app mới (giữ nguyên URL/secret).
