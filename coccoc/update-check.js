@@ -22,11 +22,11 @@
   // addon bất biến cài được trên máy sạch. version.json hiện không có
   // zipUrl/sha256 nên không thông báo, không mời tải. Khi có artifact
   // thật, chỉ chấp nhận đúng allowlist dưới đây + SHA-256 bắt buộc;
-  // archive nhánh di động (main.zip), host/repo khác, thiếu/sai hash đều
+  // archive nhánh di động (main.zip), host/repo/file khác, thiếu/sai hash đều
   // bị từ chối. Không bịa URL/hash trong code hay version.json.
   const UPDATE_TIMEOUT_MS = 8000;
   const MANIFEST_ALLOWLIST = 'https://raw.githubusercontent.com/Vinhdo5885/his-chatbot/main/version.json';
-  const ZIP_PATH_RE = /^\/Vinhdo5885\/his-chatbot\/releases\/download\/([^/]+)\/([^/]+\.zip)$/;
+  const ZIP_ALLOWLIST = 'https://github.com/Vinhdo5885/his-chatbot/releases/latest/download/HIS-AI-Chrome.zip';
   function allowedManifestUrl(value) {
     const u = httpsUrl(value);
     return u && u.href === MANIFEST_ALLOWLIST ? u : null;
@@ -34,9 +34,7 @@
   function allowedZipUrl(value) {
     const u = httpsUrl(value);
     if (!u || u.hostname !== 'github.com' || u.search || u.hash) return null;
-    const m = u.pathname.match(ZIP_PATH_RE);
-    if (!m || ['main', 'master', 'latest'].includes(m[1].toLowerCase())) return null;
-    return u;
+    return u.href === ZIP_ALLOWLIST ? u : null;
   }
   let shownInfo = null;
 
