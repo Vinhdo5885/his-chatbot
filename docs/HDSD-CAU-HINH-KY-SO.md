@@ -41,3 +41,7 @@ Form chung: đăng nhập đúng tài khoản bác sĩ, bấm tên user → Hồ
 **Bước 9.** Ký lưu phiên Mysign tương tự SmartCA V2: `saveSession` bật/tắt lưu phiên ký cho cơ sở y tế, `sessionDuration` thời gian lưu phiên theo phút (tài liệu ghi 480), `sessionNumSignatures` hạn mức chữ ký của phiên (tài liệu ghi 100); giá trị áp dụng theo quyết định đơn vị.
 
 *Lưu ý: CCCD, UserID, ProfileID chỉ nhập trên form HIS, không gửi qua chat.*
+
+## IV. Tab Chức danh ký số: kết nối chứng thư để có lượt ký (1.9.51-test)
+
+Khác cấu hình phương thức ký eSeal/cơ bản/Mysign ở trên: khi ký báo "Hiện tại bạn không có lượt ký khả dụng" hoặc cảnh báo kiểm tra vai trò ký, chữ ký, người ký vào Hồ sơ cá nhân → tab **Chức danh ký số** → **Cập nhật** → nhập tài khoản chứng thư số trực tiếp trên HIS → **Kết nối chứng thư**/**Kết nối** theo nhãn thật trên form → kiểm tra đúng chức danh, vai trò → **Lưu cấu hình** → đăng nhập lại. Điều kiện trước: Admin đã gán chức danh ký đúng vai trò cấp ký cho nhân viên và phạm vi được phép ký cho tài khoản. Chi tiết `docs/HDSD-KY-SO-TAP-TRUNG-DON-THUOC.md` mục II.

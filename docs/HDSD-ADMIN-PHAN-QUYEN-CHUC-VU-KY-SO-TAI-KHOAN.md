@@ -31,3 +31,7 @@ Phần mới của tài liệu này: Admin phân quyền **phạm vi chức vụ
 ## Phân quyền trong chatbot
 
 Thuộc nhóm Quản trị hệ thống, phân quyền nên giữ khóa Admin như hiện hành: phiên người thường hỏi phân quyền chức vụ, vai trò, chức năng được phép ký số thì bot chuyển liên hệ quản trị viên, phiên Admin mới trả các bước trên. Cấu hình chứng thư ký số vào tài khoản bác sĩ và ký số toa thuốc vẫn trả lời như cũ.
+
+## Lỗi không có lượt ký khả dụng sau khi phân quyền (1.9.51-test)
+
+Phân quyền phạm vi ký ở tab Người dùng chưa đủ nếu nhân viên chưa có chức danh ký đúng vai trò cấp ký hoặc chưa kết nối chứng thư. Ký thử báo "Hiện tại bạn không có lượt ký khả dụng" thì rà thêm: chức danh ký của nhân viên ở Quản lý nhân viên, rồi người ký tự vào Hồ sơ cá nhân → tab Chức danh ký số → Cập nhật → kết nối chứng thư → Lưu cấu hình → đăng nhập lại → Ký số tập trung chọn vai trò có thể ký. Chi tiết `docs/HDSD-KY-SO-TAP-TRUNG-DON-THUOC.md` mục II.

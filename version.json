@@ -1,11 +1,12 @@
 {
-  "version": "1.9.50",
+  "version": "1.9.51",
   "highlights": [
+    "1.9.51-test (21/12/2026): ký đơn thuốc chưa ký qua Ký số tập trung từ Danh sách khám bệnh (tìm tên/mã bệnh nhân, biểu tượng/nút Ký số tập trung, nhóm phiếu bên trái, xem/In phiếu/lịch sử ký/cấp ký, form ĐĂNG NHẬP SMARTCA bên phải, kiểm tra Đã ký/Đã hoàn tất ký số, nhiều phiếu ký từng phiếu) và xử lý lỗi Hiện tại bạn không có lượt ký khả dụng (kiểm tra cấp ký, Admin gán chức danh đúng vai trò, Hồ sơ cá nhân tab Chức danh ký số Cập nhật/kết nối chứng thư/Lưu cấu hình, đăng nhập lại, chọn vai trò có thể ký). Rà intent ký số/Admin/HĐĐT 1.9.50, bổ sung chỗ mỏng chức danh ký/Smart EMR duyệt nhận/TT12 XML/phiếu scan/SmartCA cơ bản/TT12 ký-xuất XML/thay thế HĐĐT/USB token/phân quyền ký; thiếu căn cứ ghi nội bộ docs, không bịa. Đồng bộ Chrome/Edge/Cốc Cốc. Chưa đóng ZIP/Git/Mac/web, chưa nghiệm thu Chrome/HIS thật.",
     "1.9.50-test (21/12/2026): nền chat doodle HIS ở vùng cuộn panel (kem + doodle light, tối/Admin + doodle dark; biểu tượng xoay -25..25 độ, to nhỏ và vị trí lệch tự nhiên, tile 480 lặp liền mạch, mờ nhẹ không lấn chữ; bong bóng/chip/nút/mascot/Highlight không đổi). Thêm hướng dẫn Admin phân quyền chức vụ, vai trò, chức năng tài khoản được phép ký số (Quản lý nhân viên, tab Người dùng, Sửa tài khoản, Lưu), khóa Admin. Thêm ký số bảng kê QĐ 697 cấp nhân viên/bệnh nhân vân tay, hủy ký từng cấp/tổng, máy vân tay ZKTeco 4500-9500 và mẫu câu tự động gửi check-in khi Bắt đầu khám. Đồng bộ Chrome/Edge/Cốc Cốc. Chưa đóng ZIP/Git/Mac, chưa nghiệm thu Chrome/HIS thật.",
     "Ký số toa/đơn thuốc chi tiết: kiểm tra đơn, Lưu và ký số, xác nhận SmartCA eSeal mặc định, kiểm tra trạng thái đã ký; chưa cấu hình thì hướng dẫn cấu hình eSeal vào tài khoản bác sĩ.",
     "Cấu hình chữ ký số vào tài khoản mặc định SmartCA eSeal; nêu nhà cung cấp khác thì bot chuyển đúng nhánh Mysign Viettel/SmartCA cơ bản, chỉ nói khác mới hỏi tên nhà cung cấp.",
     "Quy trình ký số danh mục TT12: import mẫu 01-06/DM, tạo hồ sơ ký số, quyền Con dấu gửi BHXH, ký số và xuất XML kiểm tra."
   ],
-  "notes": "Ban test 1.9.50-test (21/12/2026): co che bao ban moi chi chap nhan link co dinh https://github.com/Vinhdo5885/his-chatbot/releases/latest/download/HIS-AI-Chrome.zip kem SHA-256 dung cua ZIP phat hanh; ban sua nay vao ZIP lan sau, chua dong ZIP lai trong dot nay.",
+  "notes": "Ban test 1.9.51-test (21/12/2026): co che bao ban moi chi chap nhan link co dinh https://github.com/Vinhdo5885/his-chatbot/releases/latest/download/HIS-AI-Chrome.zip kem SHA-256 dung cua ZIP phat hanh; ban sua nay vao ZIP lan sau, chua dong ZIP lai trong dot nay, khong day Git.",
   "publishedAt": "2026-12-18T11:21:52+07:00"
 }
