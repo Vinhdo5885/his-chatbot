@@ -35,7 +35,7 @@ jobs:
           for d in His-4.0-Chatbot His-4.0-Chatbot-Edge His-4.0-Chatbot-CocCoc; do
             test "$(find dist/$d -type f | wc -l)" -ge 27
             grep -q "\"version\": \"$VER\"" dist/$d/manifest.json
-            for p in icon16.png icon32.png icon48.png icon128.png logo.png mascot.png mascot-thinking.webp mascot-done.webp mascot-error.webp manifest.json sidepanel.html; do test -s dist/$d/$p; done
+            for p in icon16.png icon32.png icon48.png icon128.png logo.png mascot.png mascot-idle.webp mascot-thinking.webp mascot-done.webp mascot-error.webp manifest.json sidepanel.html; do test -s dist/$d/$p; done
           done
           (cd dist && zip -qr "His-4.0-Chatbot-$VER.zip" His-4.0-Chatbot)
           (cd dist && zip -qr "His-4.0-Chatbot-Chrome.zip" His-4.0-Chatbot)
@@ -54,5 +54,5 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/*.zip --clobber
           else
-            gh release create "$TAG" dist/*.zip --title "His 4.0 Chatbot $VER-test" --notes "$NOTES" --prerelease
+            gh release create "$TAG" dist/*.zip --title "His 4.0 Chatbot $VER-test" --notes "$NOTES"
           fi
