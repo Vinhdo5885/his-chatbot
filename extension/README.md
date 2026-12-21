@@ -1,4 +1,4 @@
-# His 4.0 Chatbox Support — tài liệu lịch sử addon (bản hiện tại 1.9.4-test local/web giả lập/Git nhánh tích hợp `feat/1.9.4-schema-v1.4-integration`; ZIP/Chrome thật 1.8.9, Mac offline khi kiểm tối 16/12/2026, xem `../AGENTS.md` và `../README.md`)
+# His 4.0 Chatbot — tài liệu lịch sử addon (bản hiện tại 1.9.4-test local/web giả lập/Git nhánh tích hợp `feat/1.9.4-schema-v1.4-integration`; ZIP/Chrome thật 1.8.9, Mac offline khi kiểm tối 16/12/2026, xem `../AGENTS.md` và `../README.md`)
 
 Chatbox hướng dẫn sử dụng VNPT HIS 4.0 cho người dùng cuối: Side Panel, nút chat nổi, 279 ý định thường, 50 Admin cũ (24 mở/26 khóa), kho 1.015 mục, FAQ 946 mục thô (857 khóa duy nhất), 1.077 mã MSG, bản đồ 101+87 chức năng, Highlight menu từng bước.
 
@@ -243,7 +243,7 @@ Câu hỏi mẫu để kiểm tra: “hướng dẫn cách nhập tiếp nhận�
 3. Bật **Developer mode** (Chế độ dành cho nhà phát triển) ở góc trên bên phải.
 4. Nếu đang có bản His 4.0 cũ, tắt bản cũ trước để tránh hai addon cùng chạy trên HIS.
 5. Bấm **Load unpacked** (Tải tiện ích đã giải nén), chọn đúng thư mục ở bước 1.
-6. Kiểm tra thẻ addon hiện **His 4.0 Chatbox Support 1.4.1**.
+6. Kiểm tra thẻ addon hiện **His 4.0 Chatbot 1.4.1**.
 7. Mở lại trang VNPT HIS và tải lại trang một lần (tab cũ có thể còn chạy code cũ).
 
 ## Checklist kiểm tra ngắn

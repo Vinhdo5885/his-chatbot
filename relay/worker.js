@@ -73,7 +73,7 @@ export function formatUnitAccount(unitCode, accountName) {
   return 'chưa khai mã đơn vị - chưa rõ tên tài khoản';
 }
 
-export const PRODUCTS = ["His 4.0 Chat Support", "His L2&EMR - Hỗ trợ"];
+export const PRODUCTS = ["His 4.0 Chatbot", "His L2&EMR - Hỗ trợ"];
 // Payload cũ không có product = His 4.0; chuỗi lạ bị từ chối, không tin tự do.
 export function cleanProduct(raw) {
   if (raw === undefined || raw === null || raw === "") return { ok: true, value: PRODUCTS[0] };

@@ -1,4 +1,4 @@
-# BẢN ĐỒ MENU HIS VNPT — file duy nhất cho addon His AI Support
+# BẢN ĐỒ MENU HIS VNPT — file duy nhất cho addon His 4.0 Chatbot
 
 Cập nhật: 2026-12-15 (thêm Phần K — bổ sung khảo sát 15/12, chỉ phần chắc chắn; phần 14/12 giữ nguyên khi mâu thuẫn). File này đi kèm source addon và mở/tải được từ Cài đặt của addon.
 

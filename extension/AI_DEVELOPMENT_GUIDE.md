@@ -1,4 +1,4 @@
-# AI Development Guide — His 4.0 Chatbox Support
+# AI Development Guide — His 4.0 Chatbot
 
 > **Cập nhật v1.2.0 (2026-12-14, bản kiểm tra) — phần này thay thế mọi mô tả trái ngược bên dưới:** popup watcher mặc định TẮT và không bao giờ tự gọi AI; mọi lần gửi AI qua preview sửa được + xác nhận từng lần (hủy = không fetch); không đọc tên đăng nhập; Tự mở chỉ bấm vùng menu/điều hướng, không fallback đổi URL; Highlight có SVG tam giác vàng dấu ! (overlay, pointer-events none); Gemini key ở header `x-goog-api-key`; custom endpoint HTTPS + chờ cấp quyền; KB 534 mục/101 route giữ nguyên. Chưa test HIS thật, chưa production.
 
@@ -6,7 +6,7 @@ Tài liệu này dành cho AI/lập trình viên tiếp tục phát triển addo
 
 ## 1. Sản phẩm và phạm vi bắt buộc
 
-- Tên addon: **His 4.0 Chatbox Support**. Không dùng chữ "AI" trong tên/branding/giao diện người dùng cuối để tránh hiểu nhầm. Cấu hình AI hỗ trợ thêm chỉ nằm trong dropdown bánh răng.
+- Tên addon: **His 4.0 Chatbot**. Không dùng chữ "AI" trong tên/branding/giao diện người dùng cuối để tránh hiểu nhầm. Cấu hình AI hỗ trợ thêm chỉ nằm trong dropdown bánh răng.
 - Addon Chrome riêng cho chatbot hướng dẫn sử dụng VNPT HIS 4.0. Không gộp vào addon His 4.0 QL Người dùng (Reset mật khẩu/Thêm nhóm) trừ khi chủ dự án yêu cầu rõ.
 - Chỉ hỗ trợ thao tác người dùng cuối. Không trả lời cấu hình hệ thống, tài khoản/phân quyền, quản trị hệ thống. Câu hỏi quên mật khẩu/không đăng nhập được: hướng dẫn liên hệ quản trị đơn vị/IT.
 - Lỗi hệ thống (server, kết nối, timeout, HTTP 500-504, database...): hướng dẫn liên hệ VNPT hỗ trợ, gửi ảnh popup, thao tác đang làm và thời gian xảy ra lỗi.
@@ -49,7 +49,7 @@ Tài liệu này dành cho AI/lập trình viên tiếp tục phát triển addo
 6. Tăng phiên bản trong `manifest.json` mỗi lần đóng gói gửi người dùng (1.1.4 → 1.1.5...). Cập nhật README mục phiên bản.
 7. Kiểm tra cú pháp: `node --check chatbot.js`, `node --check chatbot-kb.js`, `node --check highlight.js`, `node --check background.js`; kiểm tra `manifest.json` là JSON hợp lệ.
 8. Đóng ZIP với `manifest.json` ở gốc, gồm README.md và AI_DEVELOPMENT_GUIDE.md, loại `sources/` và `build_kb.py`. Tên file: `his-4.0-chatbox-support-chrome-extension-vX.Y.Z.zip`.
-9. Hướng dẫn người dùng cập nhật: giải nén đè đúng thư mục addon cũ, vào `chrome://extensions` bật Developer mode, bấm Reload thẻ His 4.0 Chatbox Support, tải lại trang HIS một lần. Tab HIS cũ có thể còn chạy content script cũ.
+9. Hướng dẫn người dùng cập nhật: giải nén đè đúng thư mục addon cũ, vào `chrome://extensions` bật Developer mode, bấm Reload thẻ His 4.0 Chatbot, tải lại trang HIS một lần. Tab HIS cũ có thể còn chạy content script cũ.
 
 ## 5. Nạp tài liệu mới
 

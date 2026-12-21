@@ -1,4 +1,4 @@
-# Báo cáo kiểm trùng dữ liệu HIS AI Support
+# Báo cáo kiểm trùng dữ liệu His 4.0 Chatbot
 
 Rà ngày 14/12/2026 trên v1.3.8, phát hành kết quả ở v1.3.9. Không chứa dữ liệu bệnh nhân hay secret.
 

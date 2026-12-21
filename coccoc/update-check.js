@@ -26,7 +26,7 @@
   // bị từ chối. Không bịa URL/hash trong code hay version.json.
   const UPDATE_TIMEOUT_MS = 8000;
   const MANIFEST_ALLOWLIST = 'https://raw.githubusercontent.com/Vinhdo5885/his-chatbot/main/version.json';
-  const ZIP_ALLOWLIST = 'https://github.com/Vinhdo5885/his-chatbot/releases/latest/download/HIS-AI-Chrome.zip';
+  const ZIP_ALLOWLIST = 'https://github.com/Vinhdo5885/his-chatbot/releases/latest/download/His-4.0-CocCoc.zip';
   function allowedManifestUrl(value) {
     const u = httpsUrl(value);
     return u && u.href === MANIFEST_ALLOWLIST ? u : null;

@@ -1008,7 +1008,7 @@ const HIS_TAB = { id: 7, active: true, url: 'https://gia-lap.vnpthis.vn/new/his/
     };
     // Fixture CHỈ trong test (fetch giả, không phải artifact thật): đúng
     // dạng Release trong allowlist + hash thật của một chuỗi test.
-    const ZIP = 'https://github.com/Vinhdo5885/his-chatbot/releases/latest/download/HIS-AI-Chrome.zip';
+    const ZIP = 'https://github.com/Vinhdo5885/his-chatbot/releases/latest/download/His-4.0-Chrome.zip';
     const SHA = require('crypto').createHash('sha256').update('goi-gia-chi-trong-test').digest('hex');
     const info = (v, extra = {}) => ({ version: v, zipUrl: ZIP, sha256: SHA,
       highlights: ['Nhanh hơn khi mở panel.'], notes: 'KY-THUAT-KHONG-HIEN',

@@ -67,7 +67,7 @@
   }
 
   function otpauthUrl(secret) {
-    const issuer = 'HIS AI Support';
+    const issuer = 'His 4.0 Chatbot';
     return 'otpauth://totp/' + encodeURIComponent(issuer + ':admin')
       + '?secret=' + encodeURIComponent(secret)
       + '&issuer=' + encodeURIComponent(issuer)

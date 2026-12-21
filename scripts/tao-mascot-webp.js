@@ -4,8 +4,9 @@
 const fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..');
 const data=JSON.parse(fs.readFileSync(path.join(root,'assets','mascot-base64.json'),'utf8'));
-for(const dir of ['extension','edge','coccoc']){
-  const out=path.join(root,dir); fs.mkdirSync(out,{recursive:true});
+const targets=process.argv[2]?[process.argv[2]]:['extension','edge','coccoc'];
+for(const dir of targets){
+  const out=path.isAbsolute(dir)?dir:path.join(root,dir); fs.mkdirSync(out,{recursive:true});
   for(const [name,b64] of Object.entries(data.files)){
     if(!/^mascot-(thinking|done|error)\.webp$/.test(name)) throw new Error('Tên file lạ: '+name);
     const buf=Buffer.from(b64,'base64');

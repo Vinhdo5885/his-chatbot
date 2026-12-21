@@ -1,4 +1,4 @@
-# Kiểm kê mẫu báo cáo HIS AI Support (18/12/2026)
+# Kiểm kê mẫu báo cáo His 4.0 Chatbot (18/12/2026)
 
 Nguồn: danh sách 164 báo cáo trong Báo cáo V2 (docs/BAN-DO-MENU-HIS.md F4), đối chiếu kho kịch bản 1.9.24 bằng câu hỏi đúng tên báo cáo.
 

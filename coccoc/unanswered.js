@@ -354,7 +354,7 @@
   }
 
   function toMarkdown(items) {
-    const lines = ['# Câu chưa trả lời — HIS AI Support', '',
+    const lines = ['# Câu chưa trả lời — His 4.0 Chatbot', '',
       'Nội dung đã che dữ liệu nhạy cảm trước khi lưu. Câu ghi "nghi nhạy cảm" không được gửi đồng bộ.', ''];
     for (const item of items) {
       lines.push(`## ${item.question}`, '',

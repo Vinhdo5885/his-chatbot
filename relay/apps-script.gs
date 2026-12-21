@@ -40,7 +40,7 @@ function cleanCell(value, maxLength) {
 // 1.9.12: chỉ dòng Duyệt học=Duyệt (cột O) + có Hướng dẫn (cột J) mới
 // được phát hành cho addon. Admin chỉ cần điền J + đổi O; các cột còn
 // lại hệ thống tự điền/để trống. Giới hạn 200 mục/lần lấy.
-var PRODUCTS = ['His 4.0 Chat Support', 'His L2&EMR - Hỗ trợ'];
+var PRODUCTS = ['His 4.0 Chatbot', 'His L2&EMR - Hỗ trợ'];
 function productOf(row) {
   var p = String((row && row.product) || '').trim();
   if (!p) return PRODUCTS[0];

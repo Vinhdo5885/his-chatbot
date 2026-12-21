@@ -2006,9 +2006,27 @@ function needText(question) {
 // [id, strong, điều kiện trên câu đã chuẩn hoá]. Thứ tự: Admin, tình
 // huống cụ thể, rồi từng phân hệ từ hẹp tới rộng.
 const NEED_RULES = [
+  // 1.9.52: câu chuyển phòng rõ thắng ngữ cảnh màn hình In ấn/barcode.
+  // Trước đây "bệnh nhân đang" chứa cụm "nhan dan" khiến luật barcode
+  // khớp nhầm; luật strong này đặt trước mọi luật CLS/barcode.
+  ['h005-chuyen-phong-kham-chinh-them', true, (q) => !/(barcode|ma vach|\btem dan\b|\bnhan dan\b|benh pham|xet nghiem|phieu)/.test(q)
+    && (/(benh nhan|bn) dang kham.*(chuyen|doi).*(sang |qua |den )?phong/.test(q)
+      || /(chuyen|doi) (benh nhan|bn).*(sang |qua |den )?phong( khac| kham)?/.test(q)
+      || /doi phong kham cho (benh nhan|bn)/.test(q)
+      || /(benh nhan|bn).*kham phong nay.*chuyen.*phong kia/.test(q) || /^chuyen phong cho (benh nhan|bn)$/.test(q.trim()))],
+  // 1.9.53: test nghiệp vụ tối 20/12 — câu ngắn bảng kê/duyệt BH/khám
+  // chung/thẻ tạm không rơi kho dự phòng guide không có bước.
+  ['vien-phi-chi-tiet-thu-duyet-bang-ke-xml', true, (q) => !/(ky so|template|697|van tay|xml|sua|go duyet|quyen)/.test(q)
+    && (/\b(in|xem|mo|kiem tra)? ?bang ke( chi phi)?( sao| o dau| the nao)?$/.test(q.trim())
+      || /^duyet bao hiem( sao| the nao| o dau)?$/.test(q.trim())
+      || /(in bang ke|bang ke chi phi)/.test(q) || /^duyet ke toan( sao| the nao| o dau)?$/.test(q.trim()))],
+  ['chuyen-doi-tuong-vien-phi-bhyt-mien-phi', true, (q) => /the tam/.test(q) && /(kiem tra|khong tu dien|tu dien|ma the|tre em|tiep nhan)/.test(q)],
+  ['kham-benh-tong-quat', true, (q) => !/(tiep nhan|ket thuc|chi dinh|ke thuoc|ke don|chuyen|lich|hen|badn|dieu tri)/.test(q)
+    && (/^kham benh( cho benh nhan| cho bn)?( sao| the nao| o dau)?$/.test(q.trim())
+      || /(benh nhan|bn) (vao|den) phong kham.*(lam gi|sao|the nao)/.test(q))],
   ['quy-trinh-mot-bn-bhyt', true, (q) => /quy trinh (1|mot) (benh nhan|bn) bhyt/.test(q) || (/tiep nhan/.test(q) && /ke thuoc/.test(q) && /cls|can lam sang/.test(q) && /(giay nghi|bang ke|duyet bao hiem)/.test(q))],
   ['admin-hmis-dich-vu-phong', false, (q) => /cau hinh dich vu moi/.test(q) || (/dich vu moi/.test(q) && /(khong chi dinh|khong hien|thieu gi|cau hinh)/.test(q))],
-  ['loi-chi-dinh-cls-thuoc-ket-thuc', true, (q) => /(khong thay dich vu|khong hien dich vu|khong thay.*(dien cham|x quang|xquang)|khong chi dinh duoc|chi dinh.*khong (duoc|luu duoc)|dich vu chua cau hinh phong thuc hien|lanh dao khoa.*(trong|khong co du lieu|khong hien)|tai khoan kham benh khong phai bac si|khong co chung chi hanh nghe|doi tuong kcb.*(tyt|tram y te|1\.2|mac dinh))/.test(q) || (/dich vu/.test(q) && /(anh xa|map)/.test(q) && /(bhyt|cong|tyt|tram y te)/.test(q))],
+  ['loi-chi-dinh-cls-thuoc-ket-thuc', true, (q) => /(khong thay dich vu|khong hien dich vu|khong thay.*(dien cham|x quang|xquang)|khong chi dinh duoc|chi dinh.*khong (duoc|luu duoc)|dich vu chua cau hinh phong thuc hien|lanh dao (khoa|vien)?.*(trong|khong co du lieu|khong hien|khong chon duoc|khong thay)|khong chon duoc lanh dao|dich vu co trong danh muc.*(chi dinh khong thay|khong thay|khong chi dinh)|tai khoan kham benh khong phai bac si|khong co chung chi hanh nghe|doi tuong kcb.*(tyt|tram y te|1\.2|mac dinh))/.test(q) || (/dich vu/.test(q) && /(anh xa|map)/.test(q) && /(bhyt|cong|tyt|tram y te)/.test(q))],
   ['admin-dashboard-tao', false, (q) => /(tao|lap|dung|them moi)/.test(q) && /(dashboard|bang dieu khien)/.test(q) && !/(tien ich|bieu do|chi so|bang du lieu)/.test(q)],
   ['admin-cau-hinh-bhxh', false, (q) => /cong bao hiem xa hoi/.test(q) && /(ket noi|khai|cau hinh|thiet lap|tai khoan)/.test(q)],
   ['admin-hmis-nhan-vien-nguoi-dung', false, (q) => /\b(tao|them|lap|mo)\b/.test(q) && /(tai khoan|nguoi dung)/.test(q)],
@@ -2047,9 +2065,9 @@ const NEED_RULES = [
   ['h006-tong-quat', false, (q) => /dieu tri ngoai tru/.test(q)
     && /(bat dau|tu dau|theo doi|dai ngay|thao tac|lam sao|huong dan|can dieu tri|benh nhan)/.test(q)],
   // Không dùng "nhan/ong" trần: bệnh nhân, phòng, thông tin đều chứa.
-  ['h013-xn-barcode', false, (q) => /(barcode|ma vach|tem dan|in tem|nhan dan|dan ong|tem.*ong mau)/.test(q)],
+  ['h013-xn-barcode', false, (q) => /(barcode|ma vach|\btem dan\b|\bin tem\b|\bnhan dan\b|\bdan ong\b|tem.*ong mau)/.test(q)],
   ['h013-xn-tiep-nhan-benh-pham', false, (q) => /(nhan|tiep nhan|lay|chuyen|dua)/.test(q)
-    && /(mau|benh pham|ong mau)/.test(q) && !/(tu choi|\bhuy\b|ket qua|\btem\b|nhan dan)/.test(q)],
+    && /(mau|benh pham|ong mau)/.test(q) && !/(tu choi|\bhuy\b|ket qua|\btem\b|\bnhan dan\b)/.test(q)],
   ['h013-xn-duyet-tra-ket-qua', false, (q) => /(xet nghiem|ket qua mau)/.test(q)
     && /(duyet|tra ket qua|gui ket qua|bac si thay|tra cho)/.test(q)],
   ['h013-xn-nhap-luu-ket-qua', false, (q) => /\b(nhap|go|ghi|dien)\b/.test(q) && /ket qua/.test(q)
@@ -2376,6 +2394,27 @@ function workflowTransitionResult(question) {
       'Kiểm tra đơn thuốc, chọn hướng xử trí, bấm Lưu rồi Kết thúc khám.',
       'In đơn thuốc, phiếu khám và hướng bệnh nhân sang thu phí hoặc lãnh thuốc.']);
   }
+  if (/chi dinh (cls|xet nghiem|dich vu)? ?xong/.test(q) || (/h005-chi-dinh-cls/.test(ctxId) && /(xong|tiep theo)/.test(q))) {
+    return make('h005-chi-dinh-cls', 'Chỉ định CLS xong, chờ và đọc kết quả', [
+      'Kiểm tra phiếu chỉ định đã lưu, đúng bệnh nhân, đúng dịch vụ và đúng phòng thực hiện.',
+      'Hướng bệnh nhân sang phòng thực hiện xét nghiệm/CĐHA/thủ thuật theo phiếu.',
+      'Phòng thực hiện tiếp nhận, làm và trả kết quả; chưa có kết quả thì chưa kết thúc khám.',
+      'Quay lại Ngoại trú → Khám bệnh, mở đúng bệnh nhân, đọc kết quả CLS trong lượt khám rồi kê thuốc, chọn xử trí và kết thúc khám.'], 'saved');
+  }
+  if (/in bang ke.*xong|bang ke.*in xong/.test(q) || (/vien-phi-chi-tiet/.test(ctxId) && /in xong/.test(q))) {
+    return make('vien-phi-chi-tiet-thu-duyet-bang-ke-xml', 'In bảng kê xong, duyệt bảo hiểm và kiểm tra XML', [
+      'Đối chiếu bản in bảng kê với màn hình: khám, CLS, thuốc, tổng chi phí, BHYT trả, bệnh nhân trả.',
+      'Vào Viện phí và bảo hiểm → Duyệt bảo hiểm, tìm đúng hồ sơ.',
+      'Kiểm tra XML đủ dòng, đúng mã và tiền; lỗi sửa ở nghiệp vụ gốc trước.',
+      'Tích đúng hồ sơ, bấm Duyệt bảo hiểm, kiểm tra trạng thái đã duyệt rồi mới gửi BHXH và xem Log.'], 'saved');
+  }
+  if (/ky xong/.test(q) || (/ky-so-tap-trung/.test(ctxId) && /(xong|tiep theo)/.test(q))) {
+    return make('ky-so-tap-trung-don-thuoc-chua-ky', 'Ký xong, kiểm tra trạng thái đã ký', [
+      'Chờ thông báo ký thành công, không đóng màn hình khi đang ký.',
+      'Kiểm tra phiếu vừa ký chuyển trạng thái đã ký; xem Lịch sử ký và cấp ký đã hoàn tất chưa.',
+      'Đối chiếu dòng đáy màn hình Phiếu, Đã ký, Đã hoàn tất ký số tăng đúng số phiếu vừa ký.',
+      'Còn phiếu chưa ký thì chọn từng phiếu ký tiếp; báo lỗi thì đọc nguyên văn thông báo, không ký trùng khi chưa rõ kết quả.'], 'saved');
+  }
   if (/(ke thuoc|ke don)/.test(q) || (/chi-dinh-thuoc/.test(ctxId) && done)) {
     return make('h005-ket-thuc-kham', 'Kê thuốc xong, kết thúc khám', [
       'Kiểm tra lại thuốc, số lượng, liều dùng, cách dùng và chẩn đoán.',
@@ -2390,7 +2429,7 @@ function workflowTransitionResult(question) {
       'Thu tiền, in biên lai hoặc phiếu thu nếu có khoản phải thu.',
       'Hoàn tất viện phí rồi chuyển hồ sơ sang Duyệt bảo hiểm để kiểm tra và duyệt.'], 'saved');
   }
-  if (/(duyet bao hiem|duyet bhyt|duyet bh)/.test(q) || (/vp-duyet-bao-hiem/.test(ctxId) && done)) {
+  if (/(duyet bao hiem|duyet bhyt|duyet bh|duyet xong|gui (ho so|xml).*bhxh)/.test(q) || (/vp-duyet-bao-hiem/.test(ctxId) && done)) {
     return make('xml-truoc-bhxh', 'Duyệt bảo hiểm xong, gửi BHXH', [
       'Kiểm tra hồ sơ đã duyệt bảo hiểm và dữ liệu XML; sửa lỗi ở chức năng nghiệp vụ gốc nếu còn sai.',
       'Vào chức năng gửi hồ sơ, XML lên cổng BHXH của đơn vị.',
@@ -3325,7 +3364,7 @@ function splitSentences(text) {
 // riêng tư thật sự cần, viết ngắn; không bịa bước thay thế.
 const ANSWER_SAFETY_RE = /(chẩn đoán|chọn thuốc|liều|kết luận lâm sàng|giải phẫu bệnh|chẩn đoán hình ảnh|nhạy\/kháng|chọn kháng sinh|điều kiện lái xe|giám định|nguyên nhân tử vong|cấp quyền|vượt quyền|mật khẩu|token|secret|giá trị thật|dữ liệu nhân viên|tài khoản thật)/i;
 const ANSWER_INTERNAL_RE = new RegExp([
-  'người phụ trách trong nguồn', '\\btrong nguồn\\b', '\\btheo nguồn\\b',
+  'người phụ trách trong nguồn', '\\btrong nguồn\\b', '\\btheo nguồn\\b', '\\btài liệu\\b', '\\bHDSD\\b', 'mô tả này', 'báo Admin', 'nhãn thật', 'màn hình thật', 'máy thật', 'form thật', 'bài học test', 'test thật',
   'bản đồ', 'khảo sát', '\\bselector\\b', '\\broute\\b',
   'DMS\\s+(gọi|chỉ|mới|theo)', 'mới có trong DMS', 'nút[^.]*\\bDMS\\b',
   '(HDSD|tài liệu|file|mục\\s+H\\d+)[^.]{0,90}(chưa|không|chỉ|ghi sai|ghi nhầm|mâu thuẫn|chưa thống nhất|không khớp|không nêu|không mô tả|không ghi|không định nghĩa|không giải thích|chưa đọc)',
@@ -3345,6 +3384,31 @@ function scrubAnswerClause(clause) {
   if (!value) return '';
   if (/^(Nguồn|Người phụ trách trong nguồn)\s*:/i.test(value)) return '';
   value = value
+    .replace(/\s*\(bài học test[^)]*\)/gi, '')
+    .replace(/\btheo nhãn thật đang hiện\b/gi, 'theo nhãn đang hiện trên form')
+    .replace(/\b(nhãn|màn hình|máy|form) thật\b/gi, '$1')
+    .replace(/\btrên màn hình thật\b/gi, 'trên màn hình')
+    .replace(/\btheo nhãn form thật\b/gi, 'theo nhãn trên form')
+    .replace(/\(tài liệu ghi\s+([^)]+)\)/gi, '($1)')
+    .replace(/^Ví dụ tài liệu\s*:/i, 'Ví dụ:')
+    .replace(/^Phương thức ký tài liệu ghi đáp ứng\s*:/i, 'Phương thức ký được hỗ trợ:')
+    .replace(/^(?:Tài liệu|HDSD)(?:\s+[A-Z]\d+)?\s+(?:ghi|nêu|mô tả|có|yêu cầu|đánh dấu)\s+/i, '')
+    .replace(/\s+theo tài liệu(?=$|[.;])/gi, '')
+    .replace(/\s+trong (?:tài liệu|HDSD)(?=$|[.;])/gi, '')
+    .replace(/\bChatbot không\s+/gi, 'Không ')
+    .replace(/\bchatbot không\s+/gi, 'không ')
+    .replace(/\bAddon không lưu và không hiện giá trị thật/gi, 'Không lưu và không hiện giá trị thật')
+    .replace(/\bDMS hỗ trợ cấu hình\b/gi, 'đơn vị triển khai hỗ trợ cấu hình')
+    .replace(/\bqua DMS\b/gi, 'qua đơn vị triển khai')
+    .replace(/\s+tài liệu ghi đang cập nhật tính năng, chưa có bước thao tác/gi, ' chưa có bước thao tác')
+    .replace(/\bchưa thống nhất tên\s+([A-Z0-9]+)\/([A-Z0-9]+)/gi, 'tên mục có thể là $1 hoặc $2')
+    .replace(/\bqua chatbot\b/gi, 'qua chat')
+    .replace(/\s+hoặc tài liệu(?=$|[.;])/gi, '')
+    .replace(/^Bản đồ chỉ xác nhận\s+/i, 'Màn hình có ')
+    .replace(/^Tài liệu quản lý mẫu ghi\s+/i, 'Mẫu gồm ')
+    .replace(/\bAdmin kiểm tra\s+[A-Za-z][A-Za-z0-9_]*(?:\s+[^.;]*)?$/gi, 'Quản trị kiểm tra cấu hình')
+    .replace(/\s*(?:,|;|\bvà\b|\brồi\b)?\s*báo Admin(?:\s+[^,.;]*)?(?=,|;|$)/gi, '')
+    .replace(/[,;]?\s*(?:rồi\s+)?liên hệ (?:viện phí\/)?(?:Admin|quản trị(?: hệ thống| HIS của đơn vị)?)(?:\s+[^.;]*)?$/gi, '')
     .replace(/^Theo\s+(HDSD|tài liệu[^,]*|học liệu[^:]*)\s*[:,]?\s*/i, '')
     .replace(/^Theo\s+(HDSD|tài liệu)\s+/i, '')
     .replace(/^HDSD\s+(nêu|ghi|mô tả)\s+/i, '')
@@ -3377,6 +3441,12 @@ function scrubAnswerClause(clause) {
   if (!value) return '';
   if (/^Danh sách phụ thuộc cấu hình của đơn vị\.?$/i.test(value)) return '';
   if (ANSWER_INTERNAL_RE.test(value) && !ANSWER_SAFETY_RE.test(value)) return '';
+  value = value
+    .replace(/\b(?:tài liệu|HDSD)\s+(?:ghi|nêu|mô tả|có)\s+/gi, '')
+    .replace(/\s*\b(?:tài liệu|HDSD)\b\s*/gi, ' ')
+    .replace(/\bchatbot\b/gi, 'hệ thống')
+    .replace(/\baddon\b/gi, 'hệ thống')
+    .replace(/\s+/g, ' ').trim();
   value = value.replace(/^(nên|vì|do đó|tuy nhiên)[,\s]+/i, '').trim();
   return value;
 }
@@ -3923,7 +3993,7 @@ function replyContextResult(question, replyTo) {
   const title = replyTo.title || replyTo.menuPath.at(-1);
   const text = [`Menu anh/chị đang nói là ${title}.`,
     ...numberedSteps(menuLevelSteps(replyTo.menuPath)),
-    'Anh/chị bấm nút điều hướng bên dưới để addon chỉ từng cấp. Nếu vẫn không thấy menu, có thể tài khoản chưa được cấp chức năng này hoặc menu của cơ sở khác bản đồ đã khảo sát; anh/chị liên hệ quản trị HIS của đơn vị, tôi không tự đoán đường khác.'].join('\n');
+    'Bấm nút điều hướng bên dưới để xem từng cấp menu. Nếu vẫn không thấy menu, kiểm tra quyền chức năng của tài khoản.'].join('\n');
   return {
     status: 'answered', kind: 'guide', question, title,
     menuPath: replyTo.menuPath, route: replyTo.route, hasSteps: true, text,
@@ -4844,7 +4914,7 @@ function showAdminAuth(flow) {
     const qr = document.createElement('div');
     qr.className = 'admin-qr';
     qr.setAttribute('role', 'img');
-    qr.setAttribute('aria-label', 'Mã QR cài Authenticator cho HIS AI Support');
+    qr.setAttribute('aria-label', 'Mã QR cài Authenticator cho His 4.0 Chatbot');
     qr.innerHTML = globalThis.HisQrSvg(flow.otpauth); // SVG tự tạo cục bộ
     const manual = document.createElement('p');
     manual.className = 'muted';
@@ -5797,7 +5867,7 @@ async function askAi(question) {
   });
 })();
 
-// ---- His 4.0 Chatbox Support UI: Screen Intelligence, clear chat, settings ----
+// ---- His 4.0 Chatbot UI: Screen Intelligence, clear chat, settings ----
 (function initScreenIntelligence() {
   const button = document.getElementById('btn-analyze');
   if (!button) return;

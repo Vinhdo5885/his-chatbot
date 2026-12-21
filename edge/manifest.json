@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "His 4.0 Chatbox Support (Edge)",
-  "version": "1.9.51",
-  "version_name": "1.9.51-test",
+  "name": "His 4.0 Chatbot",
+  "short_name": "His 4.0 Chatbot",
+  "version": "1.9.56",
+  "version_name": "1.9.56-test",
   "description": "Bản kiểm tra: hướng dẫn Tiếp nhận, Khám bệnh, Điều trị ngoại trú, Cận lâm sàng/PACS, BADN, XML, Dashboard, CV BHXH, tra mã MSG, điều hướng menu cha-con và kiểm tra bản mới trên GitHub.",
   "permissions": [
     "sidePanel",
@@ -14,7 +15,7 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "Mở His 4.0 Chatbox Support",
+    "default_title": "Mở His 4.0 Chatbot",
     "default_icon": {
       "16": "icon16.png",
       "32": "icon32.png",
