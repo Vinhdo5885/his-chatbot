@@ -112,9 +112,14 @@
   #update-status{min-height:18px}
   /* Màn hình chính: khung chat */
   main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;position:relative}
+  /* Nen chat doodle HIS: hoa tiet mo tren nen kem, chi o vung cuon chat.
+     Bong bong/chip/nut van dac de doc; Highlight khong doi. */
   #chat-log{
     flex:1 1 auto;overflow-y:auto;padding:10px 10px 6px;
     display:flex;flex-direction:column;gap:10px;
+    background-color:#f8f3ea;
+    background-image:url("his-doodle-pattern-light.svg");
+    background-repeat:repeat;background-size:340px 340px;
   }
   .chat-msg{
     margin:0;padding:10px 12px;border-radius:var(--radius);font-size:14px;
@@ -174,15 +179,23 @@
   .ans-related{display:block;margin-top:8px;font-size:12px;color:var(--muted)}
   .ans-more{margin-top:6px}
   .ans-more summary{cursor:pointer;color:var(--blue);font-size:13px;font-weight:600}
-  .chat-tools{flex:0 0 auto;display:flex;justify-content:flex-end;padding:1px 10px 0}
+  .chat-tools{flex:0 0 auto;display:flex;justify-content:flex-end;padding:1px 10px 0;background:#f8f3ea}
   .chat-tools button{
     background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:2px 4px;
   }
   .chat-tools button:hover{color:var(--red)}
   footer{
-    flex:0 0 auto;padding:5px 10px 9px;background:var(--bg);
+    flex:0 0 auto;padding:5px 10px 9px;background:#f8f3ea;
     display:flex;gap:8px;align-items:flex-end;
   }
+  @media (prefers-color-scheme:dark){
+    #chat-log{background-color:#141a22;background-image:url("his-doodle-pattern-dark.svg")}
+    .chat-tools,footer{background:#141a22}
+    .chat-tools button{color:#CBD5E1}
+  }
+  body.admin-mode #chat-log{background-color:#141a22;background-image:url("his-doodle-pattern-dark.svg")}
+  body.admin-mode .chat-tools{background:#141a22}
+  body.admin-mode .chat-tools button{color:#CBD5E1}
   #chat-input{
     flex:1;resize:none;border:1px solid var(--border);border-radius:var(--radius);
     padding:10px 12px;font:inherit;font-size:14px;background:#fff;max-height:120px;
@@ -325,7 +338,7 @@
 <g class="mascot-head"><path d="M24 34c2-15 12-24 24-24s22 9 24 24" fill="none" stroke="#17384f" stroke-width="5" stroke-linecap="round"/><rect x="25" y="16" width="46" height="42" rx="17" fill="#f4fbff" stroke="#9fc6d8" stroke-width="2"/><rect x="33" y="23" width="30" height="27" rx="11" fill="#071522"/><path class="mascot-eye" d="M39 37c1.6-3 5.4-3 7 0" fill="none" stroke="#35e0ff" stroke-width="3" stroke-linecap="round"/><path class="mascot-eye" d="M51 37c1.6-3 5.4-3 7 0" fill="none" stroke="#35e0ff" stroke-width="3" stroke-linecap="round"/><path class="mascot-mouth" d="M44 43c1.4 2 6.6 2 8 0" fill="none" stroke="#35e0ff" stroke-width="2.8" stroke-linecap="round"/><path class="mascot-mouth-error" d="M44 46c1.4-2 6.6-2 8 0" fill="none" stroke="#ffb020" stroke-width="2.8" stroke-linecap="round"/><circle cx="23" cy="38" r="10" fill="#0b3b5e" stroke="#35e0ff" stroke-width="2.6"/><text x="23" y="41" text-anchor="middle" font-size="6.5" font-weight="700" fill="#bff3ff">HIS</text><circle cx="73" cy="38" r="8" fill="#0b3b5e" stroke="#35e0ff" stroke-width="2.4"/></g>
 </svg><img class="mascot-photo mascot-photo-thinking" src="mascot-thinking.webp" alt="" width="62" height="46"><img class="mascot-photo mascot-photo-done" src="mascot-done.webp" alt="" width="62" height="46"><img class="mascot-photo mascot-photo-error" src="mascot-error.webp" alt="" width="62" height="46"></span>
   <div class="titles">
-    <h1>His 4.0 Chatbox Support <span class="ver" id="app-version">v1.9.34</span></h1>
+    <h1>His 4.0 Chatbox Support <span class="ver" id="app-version">v1.9.50</span></h1>
     <div class="sub"><span class="dot" aria-hidden="true"></span> <span id="his-status">Bản kiểm tra — đang kiểm tra tab HIS…</span></div>
     <div id="his-identity" hidden></div>
   </div>
