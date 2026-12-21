@@ -510,7 +510,7 @@ function menuDom({ leafHref = ROUTE, leaves = 1, hoverOpens = true } = {}) {
       return { api: ctx.window.HIS_UPDATE, els, store, calls };
     };
     const SHA = crypto.createHash('sha256').update('goi-gia-chi-trong-test').digest('hex');
-    const ZIP = 'https://github.com/Vinhdo5885/his-chatbot/releases/latest/download/His-4.0-Chrome.zip';
+    const ZIP = 'https://github.com/Vinhdo5885/his-chatbot/releases/latest/download/His-4.0-Chatbot-Chrome.zip';
     const u = loadUpdate({ fetchImpl: async () => { throw new Error('no'); } });
     const rejects = (data) => { try { u.api.validateManifest(data); return false; } catch (e) { return true; } };
     const base = { version: '9.9.9', zipUrl: ZIP, sha256: SHA, highlights: [] };
@@ -519,10 +519,11 @@ function menuDom({ leafHref = ROUTE, leaves = 1, hoverOpens = true } = {}) {
       && rejects({ ...base, sha256: '' }) && rejects({ ...base, sha256: 'abc' })
       && rejects({ ...base, zipUrl: ZIP.replace('github.com', 'evil.example') })
       && rejects({ ...base, zipUrl: ZIP.replace(/github\.com\/[^/]+\/[^/]+/, 'github.com/Vinhdo5885/repo-khac') })
-      && rejects({ ...base, zipUrl: ZIP.replace('His-4.0-Chrome.zip', 'file-khac.zip') })
-      && rejects({ ...base, zipUrl: ZIP.replace('His-4.0-Chrome.zip', 'HIS-AI-Chrome.zip') })
-      && rejects({ ...base, zipUrl: ZIP.replace('His-4.0-Chrome.zip', 'His-4.0-Edge.zip') })
-      && rejects({ ...base, zipUrl: ZIP.replace('His-4.0-Chrome.zip', 'His-4.0-CocCoc.zip') })
+      && rejects({ ...base, zipUrl: ZIP.replace('His-4.0-Chatbot-Chrome.zip', 'file-khac.zip') })
+      && rejects({ ...base, zipUrl: ZIP.replace('His-4.0-Chatbot-Chrome.zip', 'HIS-AI-Chrome.zip') })
+      && rejects({ ...base, zipUrl: ZIP.replace('His-4.0-Chatbot-Chrome.zip', 'His-4.0-Chrome.zip') })
+      && rejects({ ...base, zipUrl: ZIP.replace('His-4.0-Chatbot-Chrome.zip', 'His-4.0-Chatbot-Edge.zip') })
+      && rejects({ ...base, zipUrl: ZIP.replace('His-4.0-Chatbot-Chrome.zip', 'His-4.0-Chatbot-CocCoc.zip') })
       && !rejects(base)
       && u.api.showUpdateNotice({ ...base, zipUrl: 'https://github.com/Vinhdo5885/his-chatbot/archive/refs/heads/main.zip' }) === false);
     const frozen = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
