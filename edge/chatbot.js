@@ -1950,6 +1950,52 @@ function smalltalkResult(question) {
   return null;
 }
 
+// 1.9.58: câu quá chung chung chưa nêu nghiệp vụ ("hướng dẫn thao
+// tác", "hướng dẫn", "chỉ tôi thao tác", "làm sao thao tác" và biến thể
+// không dấu/gần nghĩa) chỉ hỏi lại một câu ngắn kèm chip thao tác cụ
+// thể. Không trả thẻ kho chung (ghi chú BS1/đường dẫn/trạng thái phát
+// triển), không chip Không phải/Nhờ admin/Đọc lỗi, không ghi chú dài,
+// không vào hàng chờ/AI (status ambiguous). Câu có nghiệp vụ, câu lỗi
+// thật (forcedKind error) và câu cụ thể chưa có hướng dẫn giữ nguyên
+// đường cũ. Chip bấm gửi đúng nhãn chip làm câu hỏi; từng nhãn đã có
+// ý định/luật nhu cầu trả Bước 1, Bước 2... (test 1.9.58).
+const GENERIC_GUIDE_TEXT = 'Anh/chị muốn mình hướng dẫn thao tác gì? Bấm một gợi ý bên dưới hoặc gõ tên thao tác cần làm.';
+const GENERIC_GUIDE_CHIPS = ['Tiếp nhận bệnh nhân', 'Khám bệnh', 'Kê thuốc',
+  'Chỉ định CLS', 'Thu viện phí', 'Duyệt bảo hiểm'];
+const DANH_MUC_DICH_VU_CHIPS = ['Thêm dịch vụ mới', 'Sửa giá dịch vụ',
+  'Gán phòng thực hiện', 'Tích DM gửi BH'];
+function isGenericGuideQuestion(question) {
+  let q = noAccent(question).replace(/[^a-z0-9]+/g, ' ').trim();
+  q = q.replace(/\bhd\b/g, 'huong dan')
+    .replace(/^(xin vui long|vui long|xin|anh chi|ban oi|oi) /, '')
+    .replace(/ (nhe|nha|a|voi|di|duoc khong|khong)$/, '').trim();
+  if (!q || /\bloi\b/.test(q)) return false;
+  return [
+    /^(huong dan|chi dan|chi|day)( giup)?( toi| minh| cho toi| cho minh| giup toi| giup minh)?( cach)?( thao tac| lam| su dung| dung)?( nay| do| tren his| his| phan mem| tren man hinh nay)?$/,
+    /^(toi|minh|em|anh|chi)? ?(muon|can|nho|xin)? ?(huong dan|chi dan|chi)( thao tac)?( giup)?$/,
+    /^(lam sao|lam the nao|cach nao|nhu the nao|the nao)( de)?( thao tac| lam| su dung| dung)?( nay| do)?$/,
+    /^(cach|huong dan cach)( thao tac| lam| su dung)( nay| do)?$/,
+    /^(thao tac|lam)( nhu the nao| the nao| sao| ra sao)?$/,
+    /^(giup toi|giup minh|chi giup|huong dan giup)( thao tac| lam)?$/,
+    /^(can|muon) (huong dan|chi dan)( thao tac)?$/,
+    /^huong dan su dung( his| phan mem)?$/,
+  ].some((re) => re.test(q));
+}
+function genericGuideResult(question) {
+  if (!isGenericGuideQuestion(question)) return null;
+  // Ưu tiên màn hình hiện tại khi nhận diện chắc (entry duy nhất từ
+  // route/nhãn allowlist): Danh mục dịch vụ ra chip đúng màn đó.
+  const entry = hisCurrentScreen?.entry;
+  const onDanhMucDichVu = Boolean(entry) && !hisCurrentScreen?.system
+    && (entry.route === '/new/his/danhmuc/dm-chung/dich-vu'
+      || (entry.title === 'Danh mục dịch vụ'
+        && (entry.menuPath || []).join('→') === 'Danh mục→Danh mục dịch vụ→Danh mục dịch vụ'));
+  const labels = onDanhMucDichVu ? DANH_MUC_DICH_VU_CHIPS : GENERIC_GUIDE_CHIPS;
+  return { kind: 'guide', status: 'ambiguous', genericGuide: true,
+    text: GENERIC_GUIDE_TEXT, branchHead: '',
+    branches: labels.map((label) => ({ label, question: label })) };
+}
+
 // Câu trần "đơn thuốc" mơ hồ giữa kê thuốc trong lượt khám và tra cứu
 // ở Dược. Ngữ cảnh màn hình chỉ dùng tại máy (hisCurrentScreen, không
 // vào text/AI): đang ở Khám bệnh chắc chắn thì ra ý định kê thuốc;
@@ -2026,6 +2072,14 @@ const NEED_RULES = [
       || /(benh nhan|bn) (vao|den) phong kham.*(lam gi|sao|the nao)/.test(q))],
   ['quy-trinh-mot-bn-bhyt', true, (q) => /quy trinh (1|mot) (benh nhan|bn) bhyt/.test(q) || (/tiep nhan/.test(q) && /ke thuoc/.test(q) && /cls|can lam sang/.test(q) && /(giay nghi|bang ke|duyet bao hiem)/.test(q))],
   ['admin-hmis-dich-vu-phong', false, (q) => /cau hinh dich vu moi/.test(q) || (/dich vu moi/.test(q) && /(khong chi dinh|khong hien|thieu gi|cau hinh)/.test(q))],
+  // 1.9.58: chip màn Danh mục dịch vụ (và câu gõ đúng các cụm này) ra
+  // Bước ngay, không rơi thẻ kho chung/lạc phân hệ. Sửa giá/gán phòng/
+  // tích DM gửi BH dùng checklist cấu hình dịch vụ đã có (Sửa giá mới,
+  // Khoa/Phòng thực hiện, DM gửi BH); thêm mới dùng ý định danh mục.
+  ['195-danh-muc-dich-vu-chung', true, (q) => /^(them|tao)( moi)? dich vu moi$/.test(q.trim())],
+  ['admin-hmis-dich-vu-phong', true, (q) => /^(sua|cap nhat|doi) gia( moi)?( dich vu| bhyt| vien phi)?$/.test(q.trim())
+    || /^(gan|chon|cau hinh)( khoa| phong)? thuc hien( cho dich vu| dich vu)?$/.test(q.trim())
+    || /^(tich|chon|bat) dm gui bh( cho dich vu| dich vu)?$/.test(q.trim())],
   ['loi-chi-dinh-cls-thuoc-ket-thuc', true, (q) => /(khong thay dich vu|khong hien dich vu|khong thay.*(dien cham|x quang|xquang)|khong chi dinh duoc|chi dinh.*khong (duoc|luu duoc)|dich vu chua cau hinh phong thuc hien|lanh dao (khoa|vien)?.*(trong|khong co du lieu|khong hien|khong chon duoc|khong thay)|khong chon duoc lanh dao|dich vu co trong danh muc.*(chi dinh khong thay|khong thay|khong chi dinh)|tai khoan kham benh khong phai bac si|khong co chung chi hanh nghe|doi tuong kcb.*(tyt|tram y te|1\.2|mac dinh))/.test(q) || (/dich vu/.test(q) && /(anh xa|map)/.test(q) && /(bhyt|cong|tyt|tram y te)/.test(q))],
   ['admin-dashboard-tao', false, (q) => /(tao|lap|dung|them moi)/.test(q) && /(dashboard|bang dieu khien)/.test(q) && !/(tien ich|bieu do|chi so|bang du lieu)/.test(q)],
   ['admin-cau-hinh-bhxh', false, (q) => /cong bao hiem xa hoi/.test(q) && /(ket noi|khai|cau hinh|thiet lap|tai khoan)/.test(q)],
@@ -2681,6 +2735,7 @@ function chatbotAnswerDetailed(question, forcedKind) {
 }
 function chatbotAnswerDetailedInner(question, forcedKind) {
   if (!forcedKind) { const small = smalltalkResult(question); if (small) return small; }
+  if (!forcedKind) { const generic = genericGuideResult(question); if (generic) return generic; }
   if (clinicalDecision(question)) {
     return { status: 'blocked', kind: 'guide', refused: true,
       text: 'Chatbot chỉ hỗ trợ thao tác phần mềm HIS, không chẩn đoán, không tư vấn thuốc, liều hay quyết định lâm sàng. Anh/chị hỏi cách nhập hoặc thao tác trên màn hình, tôi hướng dẫn từng bước.' };
@@ -3378,6 +3433,15 @@ const ANSWER_INTERNAL_RE = new RegExp([
   'cần\\s+(task|BA)[^.]*xác nhận', 'phần đó cần BA', 'giới hạn[^.]*khảo sát',
   'màn thật\\s+(chỉ|xác nhận)', 'chưa mở khảo sát', 'chưa khảo sát',
   'không bịa', 'không chọn bừa', 'không tự đoán', 'chưa có đủ các bước', 'chưa có hướng dẫn chi tiết trong kho', 'nguồn nội dung', 'đối chiếu trực tiếp với file', 'mã MSG trong tài liệu', 'suy diễn', 'trích được từ heading', 'chỉ nêu những bước trích',
+  // 1.9.58: ghi chú phát triển/tệp nguồn của kho hợp nhất (vd thẻ
+  // "Đường dẫn menu và thao tác": trạng thái phát triển, mức đáp ứng,
+  // tệp nguồn BS1, bản ghi có cung cấp đường dẫn) không hiện cho
+  // người dùng; "bản ghi" nghiệp vụ thường vẫn giữ.
+  'trạng thái phát triển', 'mức đáp ứng', 'tệp nguồn', 'file nguồn',
+  'giữ theo tệp', 'bản ghi có cung cấp', 'chỉ hiển thị đường dẫn tại',
+  'theo danh sách chức năng', 'bản hợp nhất', 'nguồn và phạm vi',
+  'mô hình màn hình', 'vòng đời component', '\\bcomponent\\b',
+  'ghi chú nội bộ', 'ghi chú phát triển', '\\bBS\\d+\\b', 'kiểm chứng thật', 'kiểm tra thật \\d',
 ].join('|'), 'i');
 function scrubAnswerClause(clause) {
   let value = String(clause || '').trim();
@@ -3387,6 +3451,7 @@ function scrubAnswerClause(clause) {
     .replace(/\s*\(bài học test[^)]*\)/gi, '')
     .replace(/\btheo nhãn thật đang hiện\b/gi, 'theo nhãn đang hiện trên form')
     .replace(/\b(nhãn|màn hình|máy|form) thật\b/gi, '$1')
+    .replace(/\bmàn thật\b/gi, 'màn hình')
     .replace(/\btrên màn hình thật\b/gi, 'trên màn hình')
     .replace(/\btheo nhãn form thật\b/gi, 'theo nhãn trên form')
     .replace(/\(tài liệu ghi\s+([^)]+)\)/gi, '($1)')
@@ -3479,9 +3544,14 @@ function scrubAnswerTitle(title) {
 function formatKbAnswer(best, stepsOverride) {
   const short = shortKbParts(best);
   if (stepsOverride) short.steps = stepsOverride;
+  // 1.9.58: HTML thẻ kho cũng qua lọc ghi chú nội bộ như text (trước
+  // đây ans-title/summary giữ nguyên chữ kho, lọt ghi chú phát triển).
+  const title = best.title ? scrubAnswerTitle(best.title) : '';
+  const summary = short.summary ? scrubAnswerText(short.summary) : '';
+  short.steps = short.steps.map((step) => scrubAnswerText(step)).filter(Boolean);
   let html = '';
-  if (best.title) html += `<span class="ans-title">${escapeHtml(best.title)}</span>`;
-  if (short.summary) html += `<span class="ans-block">${escapeHtml(short.summary)}</span>`;
+  if (title) html += `<span class="ans-title">${escapeHtml(title)}</span>`;
+  if (summary) html += `<span class="ans-block">${escapeHtml(summary)}</span>`;
   if (short.steps.length) html +=  '<span class="ans-head">Các bước thực hiện:</span><ul class="ans-steps">'
     + numberedSteps(short.steps).map((step) => `<li>${richText(step)}</li>`).join('') + '</ul>';
   else html += '<span class="ans-block">Chưa có hướng dẫn chi tiết cho mục này. Anh/chị hỏi cụ thể thao tác cần làm.</span>';
@@ -4241,7 +4311,7 @@ function appendChat(who, text, action) {
   const typewriterEligible = who !== 'Bạn' && Boolean(plain)
     && !action?.noActions && !action?.noTypewriter
     && Boolean(chatOutputBuffer || action?.typewriter);
-  const kindLabelHtml = typewriterEligible && action?.kind
+  const kindLabelHtml = typewriterEligible && action?.kind && !action.genericGuide
     ? `<span class="kind-label">${action.kind === 'error' ? 'Xử lý lỗi' : 'Hướng dẫn thao tác'}</span>` : '';
   const prefixHtml = `${kindLabelHtml}<b>${escapeHtml(who)}:</b> ${screenHtml}`;
   p.innerHTML = typewriterEligible
@@ -4254,7 +4324,7 @@ function appendChat(who, text, action) {
     quote.textContent = `Trả lời: “${chatSnippet(action.replyQuote)}”`;
     p.prepend(quote);
   }
-  if (!typewriterEligible && who !== 'Bạn' && action?.kind) {
+  if (!typewriterEligible && who !== 'Bạn' && action?.kind && !action.genericGuide) {
     const label = document.createElement('span');
     label.className = 'kind-label';
     label.textContent = action.kind === 'error' ? 'Xử lý lỗi' : 'Hướng dẫn thao tác';
@@ -4329,9 +4399,11 @@ function appendChat(who, text, action) {
   }
   if (who !== 'Bạn' && Array.isArray(action?.branches) && action.branches.length) {
     const box = document.createElement('div'); box.className = 'branch-choices';
-    const head = document.createElement('span'); head.className = 'branch-choices-head';
-    head.textContent = action.branchHead || 'Cần bước riêng theo đối tượng?';
-    box.appendChild(head);
+    if (action.branchHead !== '') {
+      const head = document.createElement('span'); head.className = 'branch-choices-head';
+      head.textContent = action.branchHead || 'Cần bước riêng theo đối tượng?';
+      box.appendChild(head);
+    }
     action.branches.forEach((branch) => {
       box.appendChild(makeChatButton(branch.label, 'kind-switch branch-choice',
         () => showIntentBranch(branch)));
@@ -4348,7 +4420,7 @@ function appendChat(who, text, action) {
       p.appendChild(b);
     });
   }
-  if (who !== 'Bạn' && action?.kind && action.question && !action.wrongAnswerPrompt) {
+  if (who !== 'Bạn' && action?.kind && action.question && !action.wrongAnswerPrompt && !action.genericGuide) {
     const sw = document.createElement('button');
     sw.type = 'button'; sw.className = 'kind-switch';
     sw.textContent = action.kind === 'error' ? 'Không phải, tôi cần cách thao tác' : 'Không phải, tôi đang gặp lỗi';
@@ -4382,7 +4454,7 @@ function appendChat(who, text, action) {
   // chưa có hướng dẫn), không hiện ở đáp án thành công.
   const cannotHandle = who !== 'Bạn' && action?.kind
     && (action.status === 'miss' || action.status === 'error');
-  if (who !== 'Bạn' && action?.kind && (!readErrorHintShown || cannotHandle || action.wrongAnswerPrompt)) {
+  if (who !== 'Bạn' && action?.kind && !action.genericGuide && (!readErrorHintShown || cannotHandle || action.wrongAnswerPrompt)) {
     const row = document.createElement('div'); row.className = 'error-chip-row';
     const hint = document.createElement('button');
     hint.type = 'button'; hint.className = 'read-error-hint';
