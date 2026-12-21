@@ -121,8 +121,8 @@ for (const f of ['chatbot.js', 'chatbot-intents.js']) {
 }
 for (const d of ['extension', 'edge', 'coccoc']) {
   const m = JSON.parse(fs.readFileSync(path.join(ROOT, d, 'manifest.json'), 'utf8'));
-  t(`${d} manifest 1.9.60-test`, m.version === '1.9.60' && m.version_name === '1.9.60-test');
+  t(`${d} manifest 1.9.61-test`, m.version === '1.9.61' && m.version_name === '1.9.61-test');
 }
 const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
-t('version.json 1.9.60 + sha256 asset Chrome', v.version === '1.9.60' && /^[0-9a-f]{64}$/.test(v.sha256 || ''));
+t('version.json 1.9.61 + sha256 asset Chrome', v.version === '1.9.61' && /^[0-9a-f]{64}$/.test(v.sha256 || ''));
 console.log(`test-loi-ten-thuoc-dich-vu-1.9.59: ${pass} PASS`);

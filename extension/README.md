@@ -1,4 +1,4 @@
-# His 4.0 Chatbot — tài liệu lịch sử addon (bản hiện tại 1.9.60-test, xem `../AGENTS.md` và `../README.md`)
+# His 4.0 Chatbot — tài liệu lịch sử addon (bản hiện tại 1.9.61-test, xem `../AGENTS.md` và `../README.md`)
 
 Chatbox hướng dẫn sử dụng VNPT HIS 4.0 cho người dùng cuối: Side Panel, nút chat nổi, 279 ý định thường, 50 Admin cũ (24 mở/26 khóa), kho 1.015 mục, FAQ 946 mục thô (857 khóa duy nhất), 1.077 mã MSG, bản đồ 101+87 chức năng, Highlight menu từng bước.
 

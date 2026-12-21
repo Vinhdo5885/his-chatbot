@@ -7,7 +7,7 @@ const hashes={};
 for(const dir of ['extension','edge','coccoc']){
   const html=fs.readFileSync(path.join(ROOT,dir,'sidepanel.html'),'utf8');
   const man=JSON.parse(fs.readFileSync(path.join(ROOT,dir,'manifest.json'),'utf8'));
-  t(dir+' manifest 1.9.60-test',man.version==='1.9.60'&&man.version_name==='1.9.60-test');
+  t(dir+' manifest 1.9.61-test',man.version==='1.9.61'&&man.version_name==='1.9.61-test');
   t(dir+' ten His 4.0 Chatbot',man.name==='His 4.0 Chatbot');
   for(const s of states){
     t(dir+' img '+s,html.includes(`mascot-photo-${s}" src="mascot-${s}.webp"`));

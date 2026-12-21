@@ -2063,6 +2063,18 @@ function needText(question) {
 // [id, strong, điều kiện trên câu đã chuẩn hoá]. Thứ tự: Admin, tình
 // huống cụ thể, rồi từng phân hệ từ hẹp tới rộng.
 const NEED_RULES = [
+  // 1.9.61: ca thật BA00000201 Viện phí Chờ khám ra về không khám,
+  // 3 phiếu trùng phòng khám bị chặn khám thêm phòng. Luật strong đặt
+  // đầu NEED để không rơi chuyển phòng/thu viện phí/tìm hồ sơ.
+  ['xoa-huy-tiep-nhan-cho-kham', true, (q) => !/(ky so|huy ky|benh pham|xet nghiem|phieu thu|hoa don|dieu tri ngoai tru|nhap vien)/.test(q)
+    && (/(xoa|huy) (bn|benh nhan)? ?(da )?tiep nhan/.test(q)
+      || /tiep nhan xong.*(ra ve|khong kham|ve luon)/.test(q)
+      || /(bn|benh nhan) vien phi cho kham.*(khong kham|xoa|huy|ra ve)/.test(q)
+      || /xoa [0-9]+ phieu trung phong kham/.test(q)
+      || /phieu trung phong kham.*(xoa|huy)/.test(q)
+      || /(bn|benh nhan) co phat sinh kham them phong/.test(q)
+      || /xoa benh nhan dieu tri.*khong (duoc|xoa duoc)/.test(q)
+      || /xoachokham/.test(q))],
   // 1.9.52: câu chuyển phòng rõ thắng ngữ cảnh màn hình In ấn/barcode.
   // Trước đây "bệnh nhân đang" chứa cụm "nhan dan" khiến luật barcode
   // khớp nhầm; luật strong này đặt trước mọi luật CLS/barcode.
@@ -2460,7 +2472,7 @@ function workflowTransitionResult(question) {
     return { ...base, intent: intent || base.intent, title, text, html: richText(text),
       status:'answered', contextStage:stage, hasSteps:true };
   };
-  if ((/tiep nhan/.test(q) && /(nhap xong|luu roi|da luu|xong)/.test(q)) || (/tiep-nhan/.test(ctxId) && /(nhap xong|luu roi|da luu|xong roi)/.test(q))) {
+  if (!/(ra ve|ve luon|khong kham|xoa|huy)/.test(q) && ((/tiep nhan/.test(q) && /(nhap xong|luu roi|da luu|xong)/.test(q)) || (/tiep-nhan/.test(ctxId) && /(nhap xong|luu roi|da luu|xong roi)/.test(q)))) {
     return make('kham-benh-tong-quat', 'Tiếp nhận xong, khám bệnh', [
       'Bấm Lưu ở màn hình Tiếp nhận và kiểm tra số thứ tự, phòng khám.',
       'Vào Ngoại trú → Khám bệnh.',
