@@ -2303,6 +2303,7 @@ function recordChatContext(result) {
   chatSessionContext = { intent: result.intent || null, title: result.title || result.intent?.title || '',
     menuPath: result.menuPath || null, route: result.route || null, admin: adminUnlocked(),
     stage: result.contextStage || (same ? chatSessionContext.stage || 'start' : 'start'),
+    signingProviderPending: Boolean(result.signingProviderPending),
     workflowConsentPending: result.intent?.id === 'quy-trinh-kham-bhxh'
       && !result.workflowConsentResolved };
 }
@@ -2439,6 +2440,64 @@ function workflowConsentResult(question) {
     text:'Dạ, tôi gửi hướng dẫn chi tiết từng chặng, mỗi chặng một tin riêng ngay dưới đây.',
     extraMessages };
 }
+
+// 1.9.47: chuyển nhà cung cấp ký số trong cùng ngữ cảnh cấu hình vào
+// tài khoản. Câu chung đã mặc định SmartCA eSeal (1.9.46); người dùng
+// nêu rõ nhà cung cấp khác thì đi thẳng nhánh đó, không hỏi lại. Chỉ
+// nói "khác" chưa nêu tên mới hỏi ngắn tên nhà cung cấp, và câu trả
+// lời tên ở lượt sau vẫn nhận nhờ signingProviderPending. Token/nhà
+// cung cấp chưa có tài liệu His 4.0 trong kho thì nói thẳng chưa có,
+// không áp quy trình eSeal sang.
+function signingProviderFollowupResult(question) {
+  const ctx = chatSessionContext;
+  const ctxId = ctx?.intent?.id || '';
+  const pending = Boolean(ctx?.signingProviderPending);
+  if (!pending && !/^ky-so-.*-tai-khoan$/.test(ctxId)) return null;
+  if (ctx?.admin && !adminUnlocked()) return null;
+  const q = needText(question);
+  const askProvider = (text) => ({ kind: 'guide', status: 'ambiguous', ambiguous: true,
+    intent: ctx.intent, title: ctx.title || ctx.intent?.title,
+    signingProviderPending: true, text });
+  const noGuide = (name) => ({ kind: 'guide', status: 'miss', intent: ctx.intent,
+    title: ctx.title || ctx.intent?.title,
+    text: `Tôi chưa có hướng dẫn cấu hình ký số ${name} vào tài khoản bác sĩ trong kho His 4.0, nên không áp quy trình SmartCA eSeal sang. Anh/chị gửi tài liệu cấu hình của nhà cung cấp này hoặc liên hệ quản trị HIS của đơn vị; không gửi mật khẩu, PIN hay mã bí mật qua chat.` });
+  // Nêu rõ nhà cung cấp: chuyển thẳng, kể cả câu phủ định eSeal trước.
+  if (/\bmy ?sign\b|mysign|viettel/.test(q)) {
+    const intent = intentById('ky-so-mysign-viettel-tai-khoan');
+    if (intent) return stepIntentResult(intent, 0, question);
+  }
+  if (/smart ?ca ?(v1|co ban)|smartca co ban/.test(q)) {
+    const intent = intentById('ky-so-smartca-co-ban-tai-khoan');
+    if (intent) return stepIntentResult(intent, 0, question);
+  }
+  if (/\beseal\b|smart ?ca ?(v2|2|nang cao)/.test(q)
+      && !/(khong phai|khong dung|khong su dung|khong xai) eseal/.test(q)) {
+    const intent = intentById('ky-so-smartca-eseal-tai-khoan');
+    if (intent) return stepIntentResult(intent, 0, question);
+  }
+  if (/\btoken\b|usb/.test(q)) return noGuide('bằng token');
+  if (/\b(fpt|bkav|misa|newtel|ca2|mat bao)\b/.test(q)) return noGuide('nhà cung cấp đó');
+  // Chỉ nói khác/chưa nêu tên: hỏi ngắn, giữ ngữ cảnh chờ tên.
+  if (/^(khac|nha cung cap khac|ben khac|doi nha cung cap|chuyen nha cung cap)$/.test(q)
+      || /(nha cung cap|ben|chu ky so|ky so) khac/.test(q)
+      || /(khong phai|khong dung|khong su dung|khong xai) eseal/.test(q)) {
+    return askProvider('Anh/chị dùng nhà cung cấp chữ ký số nào ạ? Ví dụ Mysign Viettel, SmartCA cơ bản hay token.');
+  }
+  if (pending) {
+    // Đang chờ tên nhà cung cấp: "SmartCA" trần chưa rõ cơ bản/eSeal.
+    if (/^smart ?ca$/.test(q)) {
+      return askProvider('Anh/chị dùng SmartCA cơ bản hay SmartCA eSeal ạ?');
+    }
+    // Tên ngắn không phải câu hỏi mới thì coi là tên nhà cung cấp chưa
+    // có trong kho; câu hỏi dài/có từ hỏi để pipeline thường xử lý.
+    if (q.split(' ').length <= 4
+        && !/(o dau|the nao|sao|lam gi|huong dan|cau hinh|khong thay|loi)/.test(q)) {
+      return noGuide('nhà cung cấp đó');
+    }
+  }
+  return null;
+}
+
 function contextFollowupResult(question) {
   const q = needText(question);
   const ctx = chatSessionContext;
@@ -2589,6 +2648,7 @@ function chatbotAnswerDetailedInner(question, forcedKind) {
   }
   if (forcedKind !== 'error') { const prescription = barePrescriptionResult(question); if (prescription) return prescription; }
   const admin = adminUnlocked();
+  if (!forcedKind) { const signing = signingProviderFollowupResult(question); if (signing) return signing; }
   const preIntent = matchStepIntent(question, forcedKind);
   // Audience trước mọi kho; xem audienceGate.
   const gate = audienceGate(question, forcedKind, preIntent);
