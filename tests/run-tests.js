@@ -1008,7 +1008,7 @@ const HIS_TAB = { id: 7, active: true, url: 'https://gia-lap.vnpthis.vn/new/his/
     };
     // Fixture CHỈ trong test (fetch giả, không phải artifact thật): đúng
     // dạng Release trong allowlist + hash thật của một chuỗi test.
-    const ZIP = 'https://github.com/Vinhdo5885/his-chatbot/releases/download/v0.0.0-test-fixture/HIS-AI-test-fixture.zip';
+    const ZIP = 'https://github.com/Vinhdo5885/his-chatbot/releases/latest/download/HIS-AI-Chrome.zip';
     const SHA = require('crypto').createHash('sha256').update('goi-gia-chi-trong-test').digest('hex');
     const info = (v, extra = {}) => ({ version: v, zipUrl: ZIP, sha256: SHA,
       highlights: ['Nhanh hơn khi mở panel.'], notes: 'KY-THUAT-KHONG-HIEN',
@@ -1904,10 +1904,12 @@ const HIS_TAB = { id: 7, active: true, url: 'https://gia-lap.vnpthis.vn/new/his/
       &&q193('cấu hình CHECKICD checkIcd').status==='blocked'&&q193('checkIcd').status==='blocked');
     const g193=load(); const a193=g193.api;
     // 1.9.5: +1 intent Admin khóa (195-quan-ly-form-dong, Cấu hình hệ
-    // thống) nên 26 khóa cũ thành 27; phần mở/menu/FAQ/KB không đổi.
-    t('1.9.3/1.9.5 kiểm kê mở khóa: ý định Admin 24 mở/27 khóa (26 cũ + 1 form động 1.9.5), menu 66/21, FAQ Admin cũ 87 mở, KB Admin cũ 81 mở',
+    // thống) nên 26 khóa cũ thành 27; 1.9.50 +1 intent Admin khóa
+    // admin-hmis-phan-quyen-chuc-vu-ky-so (Quản trị hệ thống) thành 28;
+    // phần mở/menu/FAQ/KB không đổi.
+    t('1.9.3/1.9.5/1.9.50 kiểm kê mở khóa: ý định Admin 24 mở/28 khóa, menu 66/21, FAQ Admin cũ 87 mở, KB Admin cũ 81 mở',
       a193.ADMIN_INTENTS.filter(i=>!a193.lockedIntent(i)).length===24
-      &&a193.ADMIN_INTENTS.filter(i=>a193.lockedIntent(i)).length===27
+      &&a193.ADMIN_INTENTS.filter(i=>a193.lockedIntent(i)).length===28
       &&a193.ADMIN_MENU_ENTRIES.filter(e=>!a193.lockedMenuPath(e.menuPath)).length===66
       &&a193.lockedMenuEntries().length===21
       &&a193.FAQ_BANK.filter(f=>f.audience==='admin'&&!a193.entryLocked(f)).length===87
@@ -1922,7 +1924,7 @@ const HIS_TAB = { id: 7, active: true, url: 'https://gia-lap.vnpthis.vn/new/his/
       &&q193('cấu hình dịch vụ phòng thực hiện').intent?.id==='admin-hmis-dich-vu-phong'
       &&q193('cấu hình bệnh án điều trị ngoại trú cho khoa').intent?.id==='admin-hmis-benh-an-khoa'
       &&q193('map thuốc vật tư vào kho').intent?.id==='admin-hmis-map-thuoc-kho');
-    t('1.9.3/1.9.5 toàn bộ examples ý định Admin: 24 mở tới đúng id ở phiên thường, mọi example 27 khóa đều blocked',
+    t('1.9.3/1.9.5/1.9.50 toàn bộ examples ý định Admin: 24 mở tới đúng id ở phiên thường, mọi example 28 khóa đều blocked',
       a193.ADMIN_INTENTS.filter(i=>!a193.lockedIntent(i)).every(i=>(a193.clearChatContext(),a193.chatbotAnswerDetailed(i.examples[0]).intent?.id===i.id))
       &&a193.ADMIN_INTENTS.filter(i=>a193.lockedIntent(i)).every(i=>(i.examples||[]).every(q=>(a193.clearChatContext(),a193.chatbotAnswerDetailed(q).status==='blocked'))));
     const khoa193=['cấu hình hệ thống','Cấu hình giao diện ở đâu','Cấu hình nghiệp vụ ở đâu',
@@ -2432,6 +2434,72 @@ const HIS_TAB = { id: 7, active: true, url: 'https://gia-lap.vnpthis.vn/new/his/
       chuyenPhong.intent?.id === 'h005-chuyen-phong-kham-chinh-them'
       && /không in viện phí/.test(chuyenPhong.text) && /phòng chuyển đến xử lý/.test(chuyenPhong.text),
       [chuyenPhong.intent?.id, chuyenPhong.text?.slice(-260)]);
+    const kySo = [['cấu hình ký số eseal vào tk bác sĩ','ky-so-smartca-eseal-tai-khoan',/Ký Smart CA 2 - 769 \(eSeal\)[\s\S]*ESEAL[\s\S]*SECRET_KEY[\s\S]*không gửi qua chat/],['cau hinh ky so eseal vao tai khoan bac si','ky-so-smartca-eseal-tai-khoan',/Bước 1\.[\s\S]*Lấy DS chứng thư số/],['cấu hình SmartCA cơ bản','ky-so-smartca-co-ban-tai-khoan',/Ký Smart CA - 769[\s\S]*Thêm chứng thư số/],['cấu hình chữ ký số vào tài khoản','ky-so-smartca-eseal-tai-khoan',/Mặc định His thường cấu hình SmartCA eSeal/],['cau hinh ky so','ky-so-smartca-eseal-tai-khoan',/Bước 1\./],['cau hinh mysign viettel','ky-so-mysign-viettel-tai-khoan',/MySign Viettel[\s\S]*UserID[\s\S]*ProfileID[\s\S]*sessionDuration/]]
+      .filter(([q,id,re]) => { const r = dq.chatbotAnswerDetailed(q); return r.intent?.id !== id || !re.test(r.text); });
+    t('1.9.46 cấu hình ký số eSeal/SmartCA cơ bản/Mysign vào tài khoản bác sĩ', kySo.length === 0, kySo.map(x=>x[0]));
+    // 1.9.47: ngữ cảnh chuyển nhà cung cấp ký số. Câu chung mặc định
+    // eSeal; nêu rõ nhà cung cấp khác thì chuyển thẳng không hỏi lại;
+    // chỉ nói khác chưa nêu tên mới hỏi ngắn rồi nhận tên ở lượt sau.
+    const seq = (qs) => { const api = load().api;
+      return qs.map(q => api.chatbotAnswerDetailed(q)); };
+    const providerCases = [
+      [['cấu hình chữ ký số vào tài khoản','Mysign Viettel'],
+        ['ky-so-smartca-eseal-tai-khoan','ky-so-mysign-viettel-tai-khoan']],
+      [['cấu hình chữ ký số vào tài khoản','không phải eSeal, bên mình dùng SmartCA cơ bản'],
+        ['ky-so-smartca-eseal-tai-khoan','ky-so-smartca-co-ban-tai-khoan']],
+      [['cấu hình chữ ký số vào tài khoản','nhà cung cấp khác','Mysign Viettel'],
+        ['ky-so-smartca-eseal-tai-khoan',null,'ky-so-mysign-viettel-tai-khoan']],
+      [['cau hinh chu ky so vao tai khoan','khac','smartca co ban'],
+        ['ky-so-smartca-eseal-tai-khoan',null,'ky-so-smartca-co-ban-tai-khoan']],
+    ];
+    const badProvider = providerCases.filter(([qs, ids]) => {
+      const rs = seq(qs);
+      return rs.some((r, i) => ids[i] ? r.intent?.id !== ids[i]
+        : !(r.status === 'ambiguous' && /nhà cung cấp chữ ký số nào/.test(r.text)));
+    });
+    t('1.9.47 chuyển nhà cung cấp ký số theo ngữ cảnh, chỉ nói khác mới hỏi tên',
+      badProvider.length === 0, badProvider.map(x => x[0]));
+    const tokenSeq = seq(['cấu hình chữ ký số vào tài khoản','nhà cung cấp khác','token']);
+    t('1.9.47 token chưa có tài liệu thì nói thẳng, không áp eSeal',
+      tokenSeq[2].status === 'miss' && /chưa có hướng dẫn cấu hình ký số bằng token/.test(tokenSeq[2].text)
+      && !/SECRET_KEY/.test(tokenSeq[2].text), tokenSeq[2].text);
+    const smartcaSeq = seq(['cấu hình chữ ký số vào tài khoản','nhà cung cấp khác','SmartCA']);
+    const tt12 = [['quy trình ký số danh mục TT12','ky-so-danh-muc-tt12-quy-trinh',/Import danh mục[\s\S]*Con dấu gửi BHXH[\s\S]*Xuất XML/],['ky so danh muc tt12','ky-so-danh-muc-tt12-quy-trinh',/Bước 1\./],['import danh mục TT12','ky-so-danh-muc-tt12-import',/Tải file import mẫu[\s\S]*2 dòng dữ liệu mẫu[\s\S]*Tạo hồ sơ ký số[\s\S]*01\/DM[\s\S]*06\/DM/],['import danh muc thong tu 12','ky-so-danh-muc-tt12-import',/Uploadfile/],['cấu hình quyền ký số TT12','ky-so-danh-muc-tt12-quyen',/Con dấu gửi BHXH \(CON_DAU_DV\)[\s\S]*Chức danh ký số[\s\S]*Lưu Cấu hình/],['xuat xml tt12 kiem tra','ky-so-danh-muc-tt12-ky-xuat-xml',/Xuất XML ký số/],['mẫu 01/DM TT12 import','ky-so-danh-muc-tt12-import',/Bước 1\./]]
+      .filter(([q,id,re]) => { const r = load().api.chatbotAnswerDetailed(q);
+        return r.intent?.id !== id || !re.test(r.text); });
+    t('1.9.47 quy trình ký số danh mục TT12 import/quyền/ký/xuất XML', tt12.length === 0, tt12.map(x=>x[0]));
+    const toa = [['ký số toa thuốc','h005-ky-so-toa-thuoc',/Lưu và ký số[\s\S]*SmartCA eSeal[\s\S]*trạng thái đã ký[\s\S]*không gửi qua chat/],['ky so don thuoc','h005-ky-so-toa-thuoc',/Bước 1\.[\s\S]*Hồ sơ cá nhân[\s\S]*SECRET_KEY/],['lưu và ký số đơn thuốc','h005-ky-so-toa-thuoc',/màn hình hoặc cửa sổ ký số/i]]
+      .filter(([q,id,re]) => { const r = load().api.chatbotAnswerDetailed(q);
+        return r.intent?.id !== id || !re.test(r.text); });
+    t('1.9.48 ký số toa/đơn thuốc chi tiết eSeal + chưa cấu hình', toa.length === 0, toa.map(x=>x[0]));
+    const pq1950 = ['phân quyền chức vụ tài khoản được phép ký số','phan quyen vai tro ky so cho tai khoan','tai khoan duoc phep ky so cau hinh o dau','phân quyền chức năng được phép ký SmartCA'];
+    const pqAdmin = load({admin:true}).api;
+    const pqBad = pq1950.filter(q => { pqAdmin.clearChatContext(); const r = pqAdmin.chatbotAnswerDetailed(q);
+      return r.intent?.id !== 'admin-hmis-phan-quyen-chuc-vu-ky-so'
+        || !/Bước 1\.[\s\S]*Quản trị hệ thống[\s\S]*Quản lý nhân viên[\s\S]*tab Người dùng[\s\S]*nhấn Sửa[\s\S]*được phép ký[\s\S]*Nhấn Lưu/.test(r.text)
+        || load().api.chatbotAnswerDetailed(q).status !== 'blocked'; });
+    const pqKeep = [['cấu hình chức danh ký số','admin-hmis-chuc-danh-ky-so',true],['cấu hình quyền ký số TT12','ky-so-danh-muc-tt12-quyen',false],['ký số toa thuốc','h005-ky-so-toa-thuoc',false],['phan quyen chuc nang cho nhom duoc','admin-hmis-phan-quyen-chuc-nang',true]]
+      .filter(([q,id,adm]) => (adm ? load({admin:true}).api : load().api).chatbotAnswerDetailed(q).intent?.id !== id);
+    t('1.9.50 Admin phân quyền chức vụ/vai trò/chức năng được phép ký số: Admin ra Bước, người thường blocked, không giành chức danh/TT12/toa/nhóm',
+      pqBad.length === 0 && pqKeep.length === 0, [...pqBad, ...pqKeep.map(x=>x[0])]);
+    const bk1950 = [['ký số bảng kê 697','ky-so-bang-ke-697-nhan-vien',/Xử trí khám bệnh[\s\S]*Ký số bảng kê[\s\S]*Xác nhận cấp ký[\s\S]*Bổ sung/],
+      ['ky so bang ke ngoai tru','ky-so-bang-ke-697-nhan-vien',/Bước 1\./],
+      ['ký số bảng kê bệnh nhân vân tay','ky-so-bang-ke-697-benh-nhan-van-tay',/Bác sĩ, Kế toán[\s\S]*mời quét vân tay[\s\S]*một ngón tay[\s\S]*nhận dữ liệu thành công/],
+      ['hủy ký số bảng kê từng cấp','huy-ky-so-bang-ke-697',/Hủy tất cả chữ ký[\s\S]*cấp ký cuối cùng/],
+      ['huy tat ca chu ky bang ke','huy-ky-so-bang-ke-697',/Bước 1\./],
+      ['cài driver máy quét vân tay ZKTeco','zkteco-van-tay-driver',/4500-9500[\s\S]*Windows[\s\S]*driver/],
+      ['may van tay zkteco 4500','zkteco-van-tay-driver',/Bước 1\./],
+      ['cấu hình tự động gửi check in khi bắt đầu khám','admin-uy-quyen-ky-tu-dong-checkin-xml4750',/checkKySoGuiCheckinBHXH[\s\S]*kyCheckIn[\s\S]*Con dấu gửi BHXH/],
+      ['tu dong gui checkin bhxh','admin-uy-quyen-ky-tu-dong-checkin-xml4750',/Bước 1\./],
+      ['ký số phiếu khám','ky-so',/Bước 1\./],['hủy ký số','huy-ky-so',/Bước 1\./],
+      ['đổi template bảng kê 697','admin-cv-template-bang-ke-697',/RPT000056/]]
+      .filter(([q,id,re]) => { const r = load().api.chatbotAnswerDetailed(q);
+        return r.intent?.id !== id || !re.test(r.text); });
+    t('1.9.50 ký số bảng kê 697 nhân viên/bệnh nhân vân tay/hủy từng cấp-tổng + ZKTeco + tự động check-in bắt đầu khám, không giành ký phiếu/template',
+      bk1950.length === 0, bk1950.map(x=>x[0]));
+    t('1.9.47 SmartCA trần hỏi cơ bản hay eSeal',
+      smartcaSeq[2].status === 'ambiguous' && /SmartCA cơ bản hay SmartCA eSeal/.test(smartcaSeq[2].text),
+      smartcaSeq[2].text);
   }
   console.log(`\n${pass} đạt, ${fails.length} fail${fails.length ? ': ' + fails.join(' | ') : ''}`);
   process.exit(fails.length ? 1 : 0);
