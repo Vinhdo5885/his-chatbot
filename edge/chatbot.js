@@ -1272,7 +1272,7 @@ function normalizeQuestion(question) {
 }
 // Chatbox tự nhận biết loại câu hỏi; người dùng không phải chọn chế độ.
 const ERROR_INTENT_IDS = new Set(['mat-ket-noi-khi-luu','trung-ho-so','da-kham-trong-ngay',
-  'the-bhyt-loi','no-cong-suat','import-dong-loi','khong-in-duoc','sinh-ton-loi','bao-ho-tro','badn-khong-thay-nut','xml-log-thieu-that-bai','xml-luu-mo','xml-khong-thay-cot','xml-mat-thay-doi','xml-luu-that-bai','xml-go-duyet-ghi-de','xml-chua-duyet','xml-loi-he-thong','xu-ly-loi-chung']);
+  'the-bhyt-loi','no-cong-suat','import-dong-loi','khong-in-duoc','sinh-ton-loi','bao-ho-tro','badn-khong-thay-nut','xml-log-thieu-that-bai','xml-luu-mo','xml-khong-thay-cot','xml-mat-thay-doi','xml-luu-that-bai','xml-go-duyet-ghi-de','xml-chua-duyet','xml-loi-he-thong','xu-ly-loi-chung','loi-ten-thuoc-de-trong-ke-thuoc','loi-dich-vu-chua-gan-phong-thuc-hien','loi-chi-dinh-cls-thuoc-ket-thuc']);
 const intentKind = (intent) => ERROR_INTENT_IDS.has(intent?.id) ? 'error' : 'guide';
 const ERROR_SIGNALS = /(^| )(loi|bao loi|canh bao|thong bao|bi chan|trung|mat ket noi|het han|khong hop le|dong do|that bai|khong luu duoc|khong in duoc|khong doi duoc|phong day|dat cong suat|thieu truong|sai the|the sai|treo)( |$)/;
 const GUIDE_SIGNALS = /(^| )(cach|lam sao|huong dan|nhap|tao|sua|in|mo|o dau|dang ky|thiet lap|kiem tra|chon|tim)( |$)/;
@@ -1594,6 +1594,14 @@ function matchHisMessage(question) {
     return known ? undefined : null;
   }
   const q = normalizeQuestion(question);
+  // 1.9.59: nguyên văn thông báo ngắn (vd "Tên mẫu không được để
+  // trống", 28 ký tự) vẫn ra đúng mã; khớp mờ không được đổi danh từ
+  // chính (tên thuốc khác tên mẫu MSG1337, dù trùng 5/6 từ).
+  for (const m of HIS_MESSAGES) {
+    if (!m.text) continue;
+    const core = normalizeQuestion(m.text.replace(/\{\d\}/g, ' '));
+    if (core.length >= 20 && (q === core || q.includes(core))) return m;
+  }
   if (q.length < 30) return undefined;
   const qWords = new Set(q.split(' '));
   let best = null, bestScore = 0;
@@ -1601,6 +1609,8 @@ function matchHisMessage(question) {
     if (!m.text) continue;
     const core = normalizeQuestion(m.text.replace(/\{\d\}/g, ' '));
     if (core.length < 25) continue;
+    if ((/ten thuoc/.test(q) && /ten mau/.test(core))
+        || (/ten mau/.test(q) && /ten thuoc/.test(core))) continue;
     const words = core.split(' ').filter((w) => w.length > 1);
     const score = words.filter((w) => qWords.has(w)).length / words.length;
     if (score > bestScore) { bestScore = score; best = m; }
@@ -2043,6 +2053,7 @@ function needText(question) {
     // (KQ, BS, DTNT, TN tiếp nhận) và ĐK chỉ khi đi với khám/bệnh nhân/
     // mới/lịch (ĐK trần nhiều nghĩa nên không mặc định). TT/HS trần
     // chưa xác minh trong code/tài liệu nên không tự mở.
+    .replace(/\bxl\b/g, 'xu ly').replace(/\bntn\b/g, 'nhu the nao').replace(/\bdc\b/g, 'duoc')
     .replace(/\bkq\b/g, 'ket qua').replace(/\bbs\b/g, 'bac si')
     .replace(/\bdtnt\b/g, 'dieu tri ngoai tru').replace(/\bstt\b/g, 'so thu tu')
     .replace(/\btn\b(?= (bhyt|benh|kham|moi))|(?<=^)tn (?=bhyt)/g, 'tiep nhan')
@@ -2071,6 +2082,18 @@ const NEED_RULES = [
     && (/^kham benh( cho benh nhan| cho bn)?( sao| the nao| o dau)?$/.test(q.trim())
       || /(benh nhan|bn) (vao|den) phong kham.*(lam gi|sao|the nao)/.test(q))],
   ['quy-trinh-mot-bn-bhyt', true, (q) => /quy trinh (1|mot) (benh nhan|bn) bhyt/.test(q) || (/tiep nhan/.test(q) && /ke thuoc/.test(q) && /cls|can lam sang/.test(q) && /(giay nghi|bang ke|duyet bao hiem)/.test(q))],
+  // 1.9.59: lỗi thật chiều 21/12 — tên thuốc trống không rơi MSG1337
+  // (tên mẫu, khớp mờ 5/6 từ) hay thầu thuốc; dịch vụ chưa gán phòng
+  // không hỏi lại chung chung; điện châm 0741 ko cho đc vẫn intent lỗi
+  // chỉ định đã có. Luật strong đặt trước luật cấu hình/lỗi chung.
+  ['loi-ten-thuoc-de-trong-ke-thuoc', true, (q) => !/ten mau|msg ?1337/.test(q)
+    && (/ten thuoc.*(de trong|khong duoc de trong|chua chon|trong)/.test(q)
+      || /(bao|loi).*ten thuoc.*(trong|de trong)/.test(q)
+      || /partamol/.test(q) && /(ten thuoc|de trong|khong ke|loi|trong)/.test(q))],
+  ['loi-dich-vu-chua-gan-phong-thuc-hien', true, (q) => /(dich vu|dien cham|0741|tt0741|x quang|cdha332).*(chua gan|chua cau hinh|thieu|khong co|chua co).*phong thuc hien/.test(q)
+    || /(chua gan|chua cau hinh|thieu).*phong thuc hien/.test(q)],
+  ['loi-chi-dinh-cls-thuoc-ket-thuc', true, (q) => /(dien cham|0741|tt0741)/.test(q)
+    && /(khong cho duoc|khong chi dinh duoc|khong cho|cho khong duoc|khong duoc|khong hien|khong thay)/.test(q)],
   ['admin-hmis-dich-vu-phong', false, (q) => /cau hinh dich vu moi/.test(q) || (/dich vu moi/.test(q) && /(khong chi dinh|khong hien|thieu gi|cau hinh)/.test(q))],
   // 1.9.58: chip màn Danh mục dịch vụ (và câu gõ đúng các cụm này) ra
   // Bước ngay, không rơi thẻ kho chung/lạc phân hệ. Sửa giá/gán phòng/
@@ -2594,6 +2617,16 @@ function signingProviderFollowupResult(question) {
 function contextFollowupResult(question) {
   const q = needText(question);
   const ctx = chatSessionContext;
+  // 1.9.59: nối tiếp lỗi thật — "Vẫn lỗi" sau hướng dẫn lỗi thì trả lại
+  // đúng ý định lỗi đó (đủ Bước rà cấu hình), "Thuốc PARTAMOL hôm qua á"
+  // sau lỗi tên thuốc thì vẫn lỗi tên thuốc/PARTAMOL, không hỏi chung.
+  const ctxId59 = ctx?.intent?.id || '';
+  if (ctx && !(ctx.admin && !adminUnlocked())
+      && ['loi-ten-thuoc-de-trong-ke-thuoc','loi-dich-vu-chua-gan-phong-thuc-hien','loi-chi-dinh-cls-thuoc-ket-thuc'].includes(ctxId59)
+      && (/^(van loi|van bao loi|van khong duoc|chua duoc|van the|loi tiep)( a| nhe)?$/.test(q)
+        || (ctxId59 === 'loi-ten-thuoc-de-trong-ke-thuoc' && /partamol/.test(q) && q.split(' ').length <= 8))) {
+    return stepIntentResult(ctx.intent, 0, question);
+  }
   const consent = workflowConsentResult(question);
   if (consent) return consent;
   const transition = workflowTransitionResult(question);
@@ -3441,7 +3474,7 @@ const ANSWER_INTERNAL_RE = new RegExp([
   'giữ theo tệp', 'bản ghi có cung cấp', 'chỉ hiển thị đường dẫn tại',
   'theo danh sách chức năng', 'bản hợp nhất', 'nguồn và phạm vi',
   'mô hình màn hình', 'vòng đời component', '\\bcomponent\\b',
-  'ghi chú nội bộ', 'ghi chú phát triển', '\\bBS\\d+\\b', 'kiểm chứng thật', 'kiểm tra thật \\d',
+  'ghi chú nội bộ', 'ghi chú phát triển', '\\bBS\\d+\\b', 'kiểm chứng thật', 'kiểm tra thật \\d', 'kiểm chứng \\d',
 ].join('|'), 'i');
 function scrubAnswerClause(clause) {
   let value = String(clause || '').trim();
@@ -5290,7 +5323,13 @@ async function processChatbotQuestion(q, options = {}) {
     }
     return;
   }
-  if (!options.forcedKind && !matchStepIntent(q) && /(nhap lieu|dien form|nhap form|dien thong tin|nhap thong tin|huong dan nhap|dien vao)/.test(qNorm)) {
+  // Form-guide chỉ khi hỏi rõ điền trường/form nào. Câu nghiệp vụ cụ thể
+  // (nhập kho, chuyển kho, báo cáo, xuất trả, nhà thuốc) không bao giờ
+  // vào đây: "hướng dẫn nhập kho" là kịch bản nhập kho, không phải
+  // liệt kê nhãn trường của form đang mở.
+  const formGuideAsk = /(nhap lieu|dien form|nhap form|form nay (dien|nhap)|dien (truong|o) nao|truong nao|o nao.*(dien|nhap)|dien thong tin (form|nay)|nhap thong tin (form|nay)|huong dan dien|dien vao (form|o|truong))/.test(qNorm)
+    && !/(nhap kho|chuyen kho|bao cao|xuat tra|nha thuoc)/.test(qNorm);
+  if (!options.forcedKind && !matchStepIntent(q) && formGuideAsk) {
     const screen = await detectHisScreen();
     let form = null;
     try {
@@ -5306,14 +5345,21 @@ async function processChatbotQuestion(q, options = {}) {
       const userMatch = bestMenuMatches(form.route, screenMenuEntries());
       if (adminMatch.entries.length && adminMatch.depth >= userMatch.depth) form = null;
     }
+    // Lọc lần nữa ở panel: placeholder/giá trị mẫu không phải nhãn
+    // trường, kể cả khi tab HIS còn content script cũ trả về.
+    const junkFieldLabel = (label) => {
+      const n = noAccent(label).replace(/[^a-z0-9/]+/g, ' ').trim();
+      return !n || /^(tim chuc nang.*|tim kiem|tim|nhap|chon|dd\/mm\/yyyy|mm\/yyyy|yyyy|0+)$/.test(n)
+        || /^\d+$/.test(n) || /^(dd|mm|yyyy)(\/(dd|mm|yyyy))+$/.test(n);
+    };
+    if (form) form = { ...form, fields: (form.fields || []).filter((f) => !junkFieldLabel(f.label)) };
     if (form && form.fields.length) {
       const entry = (screen && screen.entry) || matchMenuByRoute(form.route);
       const required = form.fields.filter((f) => f.required);
       let html = `<span class="ans-title">Hướng dẫn nhập liệu${entry ? ': ' + escapeHtml(entry.title) : ''}</span>`;
       html += `<span class="ans-block">Bạn đang ở đúng form. Nhập lần lượt ${form.fields.length} trường sau${required.length ? ` (trường có dấu * là bắt buộc: ${required.length} trường)` : ''}:</span>`;
       html += '<ol class="ans-steps">' + form.fields.map((f) => `<li>${escapeHtml(f.label)}${f.required ? ' *' : ''}</li>`).join('') + '</ol>';
-      if (form.buttons.length) html += `<span class="ans-block"><b>Nút trên form:</b> ${form.buttons.map(escapeHtml).join(' · ')}</span>`;
-      html += '<span class="ans-block">Nhập xong kiểm tra lại các trường bắt buộc rồi mới bấm nút lưu/thêm mới. Chatbot chỉ đọc nhãn trường, không đọc dữ liệu bạn đã nhập.</span>';
+      html += '<span class="ans-block">Nhập xong kiểm tra lại các trường bắt buộc rồi mới lưu.</span>';
       const kb = entry ? chatbotAnswerDetailed(`hướng dẫn ${entry.title}`, 'guide') : null;
       if (kb && kb.html && !kb.text.startsWith('Tôi chưa có hướng dẫn')) {
         html += `<details class="ans-more"><summary>Hướng dẫn thao tác chi tiết của chức năng</summary>${kb.html}</details>`;

@@ -114,11 +114,11 @@ const allText = (el) => [el.innerHTML, ...el.all().map(e => e.textContent || '')
   t('chatbot.js Chrome/Edge/Cốc Cốc giống hệt', chatbots[0] === chatbots[1] && chatbots[0] === chatbots[2]);
   for (const d of ['extension', 'edge', 'coccoc']) {
     const m = JSON.parse(fs.readFileSync(path.join(ROOT, d, 'manifest.json'), 'utf8'));
-    t(d + ' manifest 1.9.58-test', m.version === '1.9.58' && m.version_name === '1.9.58-test', m.version);
+    t(d + ' manifest 1.9.60-test', m.version === '1.9.60' && m.version_name === '1.9.60-test', m.version);
   }
-  t('manifest harness 1.9.58-test', MANIFEST.version === '1.9.58' && MANIFEST.version_name === '1.9.58-test');
+  t('manifest harness 1.9.60-test', MANIFEST.version === '1.9.60' && MANIFEST.version_name === '1.9.60-test');
   const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
-  t('version.json 1.9.58', v.version === '1.9.58', v.version);
+  t('version.json 1.9.60', v.version === '1.9.60', v.version);
 
   console.log(`test-cau-chung-chung-1.9.58: ${pass} PASS, ${fail} FAIL`);
   process.exit(fail ? 1 : 0);

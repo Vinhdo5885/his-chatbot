@@ -2,7 +2,7 @@
 // Chay: node tests/test-doodle-bg.js  (tu thu muc goc addon)
 const assert=require('assert');const fs=require('fs');const path=require('path');
 const ROOT=path.join(__dirname,'..');
-const EXPECTED='1.9.58';const ADMIN=true;
+const EXPECTED='1.9.60';const ADMIN=true;
 const variants=['extension','edge','coccoc'];
 const panels=variants.map(d=>fs.readFileSync(path.join(ROOT,d,'sidepanel.html'),'utf8'));
 assert(panels[0]===panels[1]&&panels[1]===panels[2],'sidepanel 3 ban khop nhau');

@@ -26,6 +26,6 @@ const chuyenPhong = api.chatbotAnswerDetailed('bn đang khám muốn chuyển sa
 t('chuyển phòng: Lưu ý ngắn, không tài liệu/nhãn thật/mô tả này/báo Admin',
   chuyenPhong.text.includes('Lưu ý: Không in viện phí ở phòng chuyển đi; phòng chuyển đến xử lý viện phí/bảng kê của lượt khám.')
   && !bad.test(chuyenPhong.text), chuyenPhong.text);
-t('manifest 1.9.58-test', MANIFEST.version === '1.9.58' && MANIFEST.version_name === '1.9.58-test', MANIFEST);
+t('manifest 1.9.60-test', MANIFEST.version === '1.9.60' && MANIFEST.version_name === '1.9.60-test', MANIFEST);
 console.log(`test-ghi-chu-thua-1.9.54: ${pass} PASS, ${fail} FAIL (${items.length + api.CHATBOT_DOCS.length} mục đã quét)`);
 process.exit(fail ? 1 : 0);

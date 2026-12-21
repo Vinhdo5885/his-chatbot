@@ -1745,8 +1745,8 @@
 })();
 
 // ---- Form field guide: labels only, never values ----
-// Lists visible field labels (with required markers) and button labels
-// so the chatbox can guide data entry on the current form.
+// Lists visible field labels (with required markers) only, so the
+// chatbox can guide data entry on the current form.
 (() => {
   if (window.__hisChatbotFormScanInstalled === window.__hisChatbotContentVersion) return;
   window.__hisChatbotFormScanInstalled = window.__hisChatbotContentVersion;
@@ -1761,20 +1761,29 @@
   const cleanText = (value) => (globalThis.HisSensitivePolicy
     ? globalThis.HisSensitivePolicy.scrubQuestion(value).text
     : String(value || '').replace(/\s+/g, ' ').trim()).slice(0, 80);
+  // Placeholder/giá trị mẫu không phải nhãn trường: "Tìm chức năng...",
+  // "dd/MM/yyyy", "Nhập", "0" từng bị liệt kê như trường phải điền.
+  const junkLabel = (value) => {
+    const n = String(value || '').toLocaleLowerCase('vi-VN')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd')
+      .replace(/[^a-z0-9/]+/g, ' ').trim();
+    return !n || /^(tim chuc nang.*|tim kiem|tim|nhap|chon|dd\/mm\/yyyy|mm\/yyyy|yyyy|0+)$/.test(n)
+      || /^\d+$/.test(n) || /^(dd|mm|yyyy)(\/(dd|mm|yyyy))+$/.test(n);
+  };
   function fieldLabel(el) {
+    // Chỉ nhãn thật (label/aria-label/nhãn trong form-field), không bao
+    // giờ lấy placeholder làm nhãn; nhãn rác thì coi như không có nhãn.
     if (el.id) {
       const label = document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
-      if (label && cleanText(label.textContent)) return cleanText(label.textContent);
+      if (label && cleanText(label.textContent) && !junkLabel(label.textContent)) return cleanText(label.textContent);
     }
     const aria = cleanText(el.getAttribute('aria-label'));
-    if (aria) return aria;
+    if (aria && !junkLabel(aria)) return aria;
     const wrap = el.closest('label, .mat-mdc-form-field, mat-form-field, .form-group, [class*="form-item"], [class*="field"]');
     if (wrap) {
       const labelEl = wrap.querySelector('label, mat-label, .mat-mdc-floating-label, [class*="label"]');
-      if (labelEl && cleanText(labelEl.textContent)) return cleanText(labelEl.textContent);
+      if (labelEl && cleanText(labelEl.textContent) && !junkLabel(labelEl.textContent)) return cleanText(labelEl.textContent);
     }
-    const placeholder = cleanText(el.getAttribute('placeholder'));
-    if (placeholder) return placeholder;
     return '';
   }
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -1791,12 +1800,9 @@
       const required = el.required || el.getAttribute('aria-required') === 'true' || label.includes('*');
       fields.push({ label: label.replace(/\*+$/, '').trim(), required: Boolean(required) });
     });
+    // Không thu danh sách nút: đáp án form-guide chỉ liệt kê nhãn
+    // trường thật, không kèm nút trên form.
     const buttons = [];
-    document.querySelectorAll('button, [role="button"], input[type="button"], input[type="submit"]').forEach((el) => {
-      if (!visible(el)) return;
-      const text = cleanText(el.textContent || el.value);
-      if (text && text.length <= 40 && !buttons.includes(text)) buttons.push(text);
-    });
     sendResponse({
       ok: true,
       data: {
