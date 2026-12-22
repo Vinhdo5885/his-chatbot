@@ -1,4 +1,4 @@
-# His 4.0 Chatbot — tài liệu lịch sử addon (bản hiện tại 1.9.61-test, xem `../AGENTS.md` và `../README.md`)
+# His 4.0 Chatbot — tài liệu lịch sử addon (bản hiện tại 1.9.65-test, xem `../AGENTS.md` và `../README.md`)
 
 Chatbox hướng dẫn sử dụng VNPT HIS 4.0 cho người dùng cuối: Side Panel, nút chat nổi, 279 ý định thường, 50 Admin cũ (24 mở/26 khóa), kho 1.015 mục, FAQ 946 mục thô (857 khóa duy nhất), 1.077 mã MSG, bản đồ 101+87 chức năng, Highlight menu từng bước.
 
@@ -274,3 +274,5 @@ Addon không đọc cookie, mật khẩu, session token hay giá trị trường
 - Thông báo được làm sạch trước khi hiện (dãy số/mã dài, email, ngày tháng, token/mật khẩu, giá trị sau nhãn nhạy cảm); bộ lọc không bảo đảm bắt hết mọi dữ liệu không theo mẫu.
 - Không thấy popup lỗi thật thì báo ngắn chưa thấy popup lỗi đang hiện, không ghi menu điều hướng thành lỗi, không bịa nguyên nhân.
 - Selector popup/validation trên HIS thật vẫn cần kiểm tra thực tế; mới đạt DOM giả.
+
+Câu giới thiệu: được phát triển bởi VINHDH - VNPT HCM.

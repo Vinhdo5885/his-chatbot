@@ -42,4 +42,4 @@ Danh mục → Cấu hình hệ thống → Cấu hình nghiệp vụ → CHUYEN
 
 ## Phòng ngừa ca mới
 
-Kiểm tra công khám chỉ tích đúng Phòng thực hiện cần dùng, không tích thừa nhiều phòng. Sửa cấu hình Phòng thực hiện chỉ ngăn lượt mới; bệnh án cũ đã sinh nhiều dòng không tự mất.
+Công khám thông thường không tích chọn các phòng tại tab Phòng thực hiện (tab này chỉ hỗ trợ công khám Khám sức khỏe), không tích thừa nhiều phòng. Sửa cấu hình Phòng thực hiện chỉ ngăn lượt mới; bệnh án cũ đã sinh nhiều dòng không tự mất. Chi tiết nguyên nhân và cách sửa cấu hình: `HDSD-MOT-TIEP-NHAN-NHIEU-PHONG-KHAM.md`.

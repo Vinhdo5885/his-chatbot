@@ -1949,6 +1949,14 @@ function withAnswerStatus(result) {
 function smalltalkResult(question) {
   const q = noAccent(question).replace(/[^a-z0-9]+/g, ' ').trim();
   const invite = 'Anh/chị cần hướng dẫn thao tác nào trên HIS, hay đang gặp lỗi gì?';
+  if (['ban la ai', 'may la ai', 'bot la ai', 'gioi thieu ban than',
+      'xin gioi thieu ban than', 'ban ten gi', 'may ten gi', 'bot ten gi'].includes(q))
+    return { status: 'answered', smalltalk: true, identity: true,
+      text: 'Mình là His 4.0 Chatbot, được phát triển bởi VINHDH - VNPT HCM, hỗ trợ hướng dẫn thao tác và xử lý lỗi trên VNPT HIS 4.0. Anh/chị cần hướng dẫn thao tác nào, hay đang gặp lỗi gì?' };
+  if (['may lam duoc gi', 'ban lam duoc gi', 'bot lam duoc gi', 'co chuc nang gi',
+      'lam duoc gi', 'ban co the lam gi', 'may co the lam gi', 'bot co the lam gi'].includes(q))
+    return { status: 'answered', smalltalk: true, capability: true,
+      text: 'Mình là His 4.0 Chatbot, được phát triển bởi VINHDH - VNPT HCM. Mình có thể hướng dẫn thao tác từng bước trên VNPT HIS 4.0, hỗ trợ xử lý lỗi, chỉ/highlight menu cần bấm, đọc lỗi màn hình khi anh/chị bấm chip “Đọc lỗi màn hình”, và nhờ admin hỗ trợ khi chưa có hướng dẫn.' };
   if (['xin chao', 'chao', 'chao ban', 'xin chao ban', 'hello', 'hi', 'alo'].includes(q))
     return { status: 'answered', smalltalk: true, text: `Xin chào anh/chị. ${invite}` };
   if (['cam on', 'cam on ban', 'cam on nhieu', 'thanks', 'thank you', 'ok cam on'].includes(q))
@@ -2004,6 +2012,61 @@ function genericGuideResult(question) {
   return { kind: 'guide', status: 'ambiguous', genericGuide: true,
     text: GENERIC_GUIDE_TEXT, branchHead: '',
     branches: labels.map((label) => ({ label, question: label })) };
+}
+
+
+// 1.9.65/1.9.66: đổi/chuyển phòng khám mà chưa nói trạng thái bệnh nhân thì
+// hỏi lại trước, chưa trả hướng dẫn. Đúng 2 chip tự chọn dưới câu hỏi;
+// genericGuide để không chồng chip Không phải/Nhờ admin/Đọc lỗi và
+// status ambiguous để không vào hàng chờ/AI. Câu đã rõ Chờ/Đang khám,
+// Khám thêm/Khám chính, lỗi khám thêm phòng, đổi công đã thanh toán,
+// chuyển khoa/phòng điều trị nội trú và chuyển đối tượng giữ luồng riêng.
+function clarifyNeedText(question) {
+  return needText(question)
+    .replace(/\bphog\b/g, 'phong').replace(/\bphongg\b/g, 'phong')
+    .replace(/tiep nhann\b/g, 'tiep nhan').replace(/tiep nha\b/g, 'tiep nhan')
+    .replace(/\bhd\b/g, 'huong dan')
+    .replace(/^(cho toi hoi|cho minh hoi|cho em hoi|xin hoi|hoi|ban oi|oi|anh chi oi) /, '')
+    .replace(/ (voi|nhe|nha|di|a|vay|roi|sao vay|duoc khong|khong)$/, '').trim();
+}
+function roomChangeClarifyResult(question) {
+  const q = clarifyNeedText(question);
+  if (!q || /(cho kham|chua kham|dang kham|kham them|kham chinh|kham ket hop|chuyen loai kham|doi loai kham|phat sinh kham them|da thanh toan|da thu|thanh toan|phong dieu tri|dieu tri noi tru|noi tru|chuyen khoa|chuyen doi tuong|doi doi tuong|vien phi.*bhyt|bhyt.*vien phi|mien phi|barcode|ma vach|benh pham|xet nghiem|nhan vien|tai khoan|phong ban|\bloi\b|khong doi duoc|khong chuyen duoc|bi chan|\b(xoa|huy)\b)/.test(q)) return null;
+  const general = /(doi|chuyen)/.test(q)
+    && /(cong kham|phong kham|phong)/.test(q)
+    && !/(phong ban|phong xet nghiem|phong chup|phong mo|phong sinh|phong cap cuu|phong luu|phong truc)/.test(q);
+  if (!general) return null;
+  return { kind: 'guide', status: 'ambiguous', genericGuide: true,
+    roomChangeClarify: true, text: 'Bệnh nhân đang Chờ khám hay Đang khám?',
+    branchHead: '',
+    branches: [
+      { label: 'BN Chờ khám', intentId: 'doi-phong-cong', question: 'BN Chờ khám đổi phòng khám' },
+      { label: 'BN Đang khám', intentId: 'h005-chuyen-phong-kham-chinh-them', question: 'BN Đang khám chuyển phòng khám' }],
+    pendingBranches: [
+      { intentId: 'doi-phong-cong', keys: '(cho|chua) kham' },
+      { intentId: 'h005-chuyen-phong-kham-chinh-them', keys: 'dang kham' }] };
+}
+
+
+// 1.9.65/1.9.66: xóa/hủy BN tiếp nhận chưa rõ trạng thái cũng hỏi lại trước
+// với đúng 2 chip BN Chờ khám/BN Đang khám như đổi/chuyển phòng.
+// Câu đã rõ Chờ/Đang khám, BN ra về không khám, lỗi khám thêm phòng,
+// phiếu trùng và xoaChoKham giữ luồng riêng, không hỏi lại.
+function deleteReceptionClarifyResult(question) {
+  const q = clarifyNeedText(question);
+  if (!q || /(cho kham|chua kham|dang kham|ra ve|khong kham|phat sinh kham them|phieu trung|xoachokham|ky so|huy ky|benh pham|xet nghiem|phieu thu|hoa don|dieu tri ngoai tru|nhap vien|barcode|ma vach)/.test(q)) return null;
+  const general = /(xoa|huy|bo)/.test(q)
+    && /(tiep nhan|dang ky kham)/.test(q);
+  if (!general) return null;
+  return { kind: 'guide', status: 'ambiguous', genericGuide: true,
+    deleteReceptionClarify: true, text: 'Bệnh nhân đang Chờ khám hay Đang khám?',
+    branchHead: '',
+    branches: [
+      { label: 'BN Chờ khám', intentId: 'xoa-huy-tiep-nhan-cho-kham', question: 'BN Chờ khám xóa tiếp nhận' },
+      { label: 'BN Đang khám', intentId: 'h005-tra-bn-khong-kham', question: 'BN Đang khám xóa tiếp nhận' }],
+    pendingBranches: [
+      { intentId: 'xoa-huy-tiep-nhan-cho-kham', keys: '(cho|chua) kham' },
+      { intentId: 'h005-tra-bn-khong-kham', keys: 'dang kham' }] };
 }
 
 // Câu trần "đơn thuốc" mơ hồ giữa kê thuốc trong lượt khám và tra cứu
@@ -2063,6 +2126,23 @@ function needText(question) {
 // [id, strong, điều kiện trên câu đã chuẩn hoá]. Thứ tự: Admin, tình
 // huống cụ thể, rồi từng phân hệ từ hẹp tới rộng.
 const NEED_RULES = [
+  // 1.9.62: một lần tiếp nhận hiện nhiều phòng khám (nguyên nhân/xử lý
+  // cấu hình công khám tích thừa Phòng thực hiện). Luật strong đặt
+  // trước luật xóa/hủy nhưng loại trừ câu xóa/hủy/ra về/không khám để
+  // không giành intent xoa-huy-tiep-nhan-cho-kham, cũng không giành
+  // chuyển/đổi phòng hay cấu hình dịch vụ CLS.
+  ['mot-tiep-nhan-nhieu-phong-kham', true, (q) => !/(xoa|huy|ra ve|khong kham|phat sinh kham them|chuyen phong|doi phong|chuyen.*sang phong|xet nghiem|can lam sang|cls)/.test(q)
+    && (/tiep nhan (1|mot) lan.*hien.*phong/.test(q)
+      || /(mot|1) (bn|benh nhan).*nhieu dong cho kham/.test(q)
+      || /tiep nhan xong.*trung phong/.test(q)
+      || /cong kham sinh nhieu phieu/.test(q)
+      || /hien ([0-9]+|nhieu) phong kham/.test(q)
+      || /(^| )trung phong kham/.test(q))],
+  ['xoa-huy-tiep-nhan-cho-kham', true, (q) => /(cho kham|chua kham)/.test(q)
+    && /\b(xoa|huy)\b/.test(q) && /(tiep nhan|benh nhan|bn)/.test(q)
+    && !/(ra ve|phat sinh kham them)/.test(q)],
+  ['h005-tra-bn-khong-kham', true, (q) => /dang kham/.test(q)
+    && /\b(xoa|huy|tra)\b/.test(q) && /(tiep nhan|benh nhan|bn)/.test(q)],
   // 1.9.61: ca thật BA00000201 Viện phí Chờ khám ra về không khám,
   // 3 phiếu trùng phòng khám bị chặn khám thêm phòng. Luật strong đặt
   // đầu NEED để không rơi chuyển phòng/thu viện phí/tìm hồ sơ.
@@ -2072,16 +2152,27 @@ const NEED_RULES = [
       || /(bn|benh nhan) vien phi cho kham.*(khong kham|xoa|huy|ra ve)/.test(q)
       || /xoa [0-9]+ phieu trung phong kham/.test(q)
       || /phieu trung phong kham.*(xoa|huy)/.test(q)
-      || /(bn|benh nhan) co phat sinh kham them phong/.test(q)
+      || /phat sinh kham them phong/.test(q)
       || /xoa benh nhan dieu tri.*khong (duoc|xoa duoc)/.test(q)
       || /xoachokham/.test(q))],
+  // 1.9.64: phân biệt Đổi công/phòng (chưa khám), Chuyển phòng
+  // (đang khám sang phòng khác khám tiếp), Khám thêm/Khám chính
+  // (chuyển loại khám). Khám thêm/chính xét trước để không rơi
+  // chuyển phòng; trạng thái chưa/đang khám thắng động từ đổi/chuyển.
+  ['h005-kham-chinh-them', true, (q) => !/(phat sinh kham them phong|xoa|huy)/.test(q)
+    && /(kham them|kham chinh|kham ket hop|chuyen loai kham|doi loai kham)/.test(q)],
+  ['doi-phong-cong', true, (q) => !/(thanh toan|da thu|kham them|kham chinh)/.test(q)
+    && (/(chua kham|cho kham)/.test(q) && /(doi|chuyen).*(cong kham|phong kham|phong|ck|pk)/.test(q)
+      || /^doi (cong kham|phong kham|phong|ck|pk)( cho (benh nhan|bn))?( sao| the nao| o dau)?$/.test(q.trim()))],
   // 1.9.52: câu chuyển phòng rõ thắng ngữ cảnh màn hình In ấn/barcode.
   // Trước đây "bệnh nhân đang" chứa cụm "nhan dan" khiến luật barcode
   // khớp nhầm; luật strong này đặt trước mọi luật CLS/barcode.
-  ['h005-chuyen-phong-kham-chinh-them', true, (q) => !/(barcode|ma vach|\btem dan\b|\bnhan dan\b|benh pham|xet nghiem|phieu)/.test(q)
+  ['h005-chuyen-phong-kham-chinh-them', true, (q) => !/(barcode|ma vach|\btem dan\b|\bnhan dan\b|benh pham|xet nghiem|phieu|chua kham|cho kham|kham them|kham chinh|phong dieu tri|dieu tri noi tru|noi tru)/.test(q)
     && (/(benh nhan|bn) dang kham.*(chuyen|doi).*(sang |qua |den )?phong/.test(q)
-      || /(chuyen|doi) (benh nhan|bn).*(sang |qua |den )?phong( khac| kham)?/.test(q)
-      || /doi phong kham cho (benh nhan|bn)/.test(q)
+      || /dang kham.*(chuyen|doi).*(cong kham|phong kham|phong|ck|pk)/.test(q)
+      || /(chuyen|doi) (cong kham|phong kham|phong|ck|pk).*dang kham/.test(q)
+      || /chuyen (phong kham|pk)( sao| the nao| o dau)?/.test(q)
+      || /(chuyen|cho) (benh nhan|bn).*(sang |qua |den )?phong( khac| kham)?/.test(q)
       || /(benh nhan|bn).*kham phong nay.*chuyen.*phong kia/.test(q) || /^chuyen phong cho (benh nhan|bn)$/.test(q.trim()))],
   // 1.9.53: test nghiệp vụ tối 20/12 — câu ngắn bảng kê/duyệt BH/khám
   // chung/thẻ tạm không rơi kho dự phòng guide không có bước.
@@ -2238,8 +2329,9 @@ const NEED_RULES = [
     || (/lich hen/.test(q) && /(tiep nhan|hom nay den|den dung)/.test(q))],
   ['them-lich-hen-bn', false, (q) => !/(lich lam viec|lam viec bac si)/.test(q)
     && (/(hen|dat truoc|dat lich|ghi hen)/.test(q) && /(ngay khac|ngay toi|lich hen|den kham|toi kham|hen cho|ngay.*kham)/.test(q))],
-  ['doi-phong-cong', true, (q) => (/(chuyen|doi)/.test(q) && /(phong khac|sang phong|qua phong)/.test(q))
-    || (/phong/.test(q) && /(qua dong|dong|ban)/.test(q) && /(chuyen|doi)/.test(q))],
+  ['doi-phong-cong', true, (q) => !/(dang kham|kham them|kham chinh)/.test(q)
+    && ((/(doi|doi cho|doi nguoi)/.test(q) && /(phong khac|sang phong|qua phong)/.test(q))
+    || (/phong/.test(q) && /(qua dong|dong|ban)/.test(q) && /(doi|doi cho)/.test(q)))],
   ['chon-phong-cong', false, (q) => /(xep|dua|chon|phan)/.test(q)
     && /(vao phong|phong kham|phong bac si|dung phong)/.test(q) && !/(phong khac|qua phong)/.test(q)],
   ['tim-ho-so', false, (q) => (/(tim|tra)/.test(q) && /(ho so|nguoi cu|benh nhan cu|da tung|\bhs cu\b)/.test(q))
@@ -2402,12 +2494,21 @@ function recordChatContext(result) {
       admin: adminUnlocked() };
     return;
   }
-  if (!result.intent && !result.menuPath?.length) return;
+  if (!result.intent && !result.menuPath?.length) {
+    // Hỏi nghiệp vụ khác (kể cả câu chung/miss không ý định) thì đóng
+    // ngữ cảnh chờ chọn nhánh cũ, không để trả lời ngắn sau đó lạc luồng.
+    if (chatSessionContext?.pendingBranches) {
+      const { pendingBranches, ...rest } = chatSessionContext;
+      chatSessionContext = Object.keys(rest).length ? rest : null;
+    }
+    return;
+  }
   if (!['answered', 'ambiguous'].includes(result.status)) return;
   // Đáp án Admin không được dùng lại khi phiên Admin đã khóa. stage:
   // start/opened/entered/saved để câu tiếp theo đi bước kế, không lặp.
   const same = Boolean(result.intent?.id) && chatSessionContext?.intent?.id === result.intent.id;
   chatSessionContext = { intent: result.intent || null, title: result.title || result.intent?.title || '',
+    pendingBranches: result.clarifyCorrection || null,
     menuPath: result.menuPath || null, route: result.route || null, admin: adminUnlocked(),
     stage: result.contextStage || (same ? chatSessionContext.stage || 'start' : 'start'),
     signingProviderPending: Boolean(result.signingProviderPending),
@@ -2421,10 +2522,17 @@ function pendingBranchResult(question) {
   if (!pending?.length || (chatSessionContext.admin && !adminUnlocked())) return null;
   const q = needText(question);
   if (q.split(' ').length > 8) return null;
-  const hits = pending.filter((b) => new RegExp(b.keys).test(q));
+  const hits = pending.filter((b) => new RegExp(b.keys).test(q)
+    && (!b.correctionOnly || /(khong|doi y|nham|that ra|sua lai)/.test(q)));
   if (hits.length !== 1) return null;
   const intent = intentById(hits[0].intentId);
-  return intent ? stepIntentResult(intent, 0, question) : null;
+  if (!intent) return null;
+  const result = stepIntentResult(intent, 0, question);
+  // 1.9.66: chọn chip xong vẫn đổi ý được ở lượt ngay sau
+  // ("không, đang khám" / "đổi ý, chờ khám"); hỏi nghiệp vụ khác
+  // hoặc xóa hội thoại thì ngữ cảnh này bị đóng như pending thường.
+  result.clarifyCorrection = pending.map((b) => ({ ...b, correctionOnly: true }));
+  return result;
 }
 // Chặng kế trong cùng phân hệ khi câu nối tiếp chỉ nêu thao tác kế
 // (vd đang sửa XML: "sửa đúng ô", "lưu lại", "ai đã sửa"; đang điều
@@ -2472,7 +2580,7 @@ function workflowTransitionResult(question) {
     return { ...base, intent: intent || base.intent, title, text, html: richText(text),
       status:'answered', contextStage:stage, hasSteps:true };
   };
-  if (!/(ra ve|ve luon|khong kham|xoa|huy)/.test(q) && ((/tiep nhan/.test(q) && /(nhap xong|luu roi|da luu|xong)/.test(q)) || (/tiep-nhan/.test(ctxId) && /(nhap xong|luu roi|da luu|xong roi)/.test(q)))) {
+  if (!/(ra ve|ve luon|khong kham|xoa|huy|trung phong|nhieu phong|nhieu dong cho kham)/.test(q) && ((/tiep nhan/.test(q) && /(nhap xong|luu roi|da luu|xong)/.test(q)) || (/tiep-nhan/.test(ctxId) && /(nhap xong|luu roi|da luu|xong roi)/.test(q)))) {
     return make('kham-benh-tong-quat', 'Tiếp nhận xong, khám bệnh', [
       'Bấm Lưu ở màn hình Tiếp nhận và kiểm tra số thứ tự, phòng khám.',
       'Vào Ngoại trú → Khám bệnh.',
@@ -2781,6 +2889,8 @@ function chatbotAnswerDetailed(question, forcedKind) {
 function chatbotAnswerDetailedInner(question, forcedKind) {
   if (!forcedKind) { const small = smalltalkResult(question); if (small) return small; }
   if (!forcedKind) { const generic = genericGuideResult(question); if (generic) return generic; }
+  if (!forcedKind) { const room = roomChangeClarifyResult(question); if (room) return room; }
+  if (!forcedKind) { const del = deleteReceptionClarifyResult(question); if (del) return del; }
   if (clinicalDecision(question)) {
     return { status: 'blocked', kind: 'guide', refused: true,
       text: 'Chatbot chỉ hỗ trợ thao tác phần mềm HIS, không chẩn đoán, không tư vấn thuốc, liều hay quyết định lâm sàng. Anh/chị hỏi cách nhập hoặc thao tác trên màn hình, tôi hướng dẫn từng bước.' };
@@ -3554,7 +3664,7 @@ function scrubAnswerClause(clause) {
   value = value
     .replace(/\b(?:tài liệu|HDSD)\s+(?:ghi|nêu|mô tả|có)\s+/gi, '')
     .replace(/\s*\b(?:tài liệu|HDSD)\b\s*/gi, ' ')
-    .replace(/\bchatbot\b/gi, 'hệ thống')
+    .replace(/(?<!His 4\.0 )\bchatbot\b/gi, 'hệ thống') // giữ tên sản phẩm His 4.0 Chatbot (1.9.63)
     .replace(/\baddon\b/gi, 'hệ thống')
     .replace(/\s+/g, ' ').trim();
   value = value.replace(/^(nên|vì|do đó|tuy nhiên)[,\s]+/i, '').trim();
@@ -3997,6 +4107,7 @@ async function showIntentBranch(branch) {
   if (result.route && intent.menuSteps && current && current === result.route.replace(/\/$/, '')) {
     result = stepIntentResult(intent, intent.menuSteps, branch.question || '');
   }
+  recordChatContext(result);
   appendChat('His 4.0', result.text,
     { ...result, typewriter: true, question: branch.question || intent.title, screenNote: currentScreenNote(screen) });
 }

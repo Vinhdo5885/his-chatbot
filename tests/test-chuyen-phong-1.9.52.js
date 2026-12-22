@@ -5,13 +5,9 @@ const { load } = require('./harness.js');
 let pass = 0;
 const questions = [
   'bn đang khám muốn chuyển sang phòng khác',
-  'chuyển bệnh nhân sang phòng khác',
-  'đổi phòng khám cho bn',
-  'bn khám phòng này chuyển phòng kia',
+  'chuyển bệnh nhân đang khám sang phòng khác',
   'bn dang kham muon chuyen sang phong khac',
-  'chuyen benh nhan sang phong khac',
-  'doi phong kham cho bn',
-  'bn kham phong nay chuyen phong kia',
+  'chuyen benh nhan dang kham sang phong khac',
 ];
 for (const admin of [false, true]) {
   const { api } = load({ admin });
@@ -27,6 +23,12 @@ for (const admin of [false, true]) {
     assert(!r.text.includes('cấp barcode'), `${q} còn barcode`);
     pass++;
   }
+  // 1.9.65/1.9.66: chưa rõ Chờ/Đang khám thì hỏi lại 2 chip.
+  for (const q of ['bn khám phòng này chuyển phòng kia', 'bn kham phong nay chuyen phong kia']) {
+    const r = api.chatbotAnswerDetailed(q);
+    assert(r.roomChangeClarify && r.branches.length === 2, `${q} phải hỏi trạng thái`);
+    pass++;
+  }
   // Barcode thật vẫn đúng, kể cả nhãn dán/dán ống có ranh giới từ.
   for (const q of ['in barcode phiếu xét nghiệm', 'nhãn dán ống máu', 'dán ống xét nghiệm']) {
     const r = api.chatbotAnswerDetailed(q);
@@ -34,7 +36,7 @@ for (const admin of [false, true]) {
     pass++;
   }
   // Đổi phòng/PK trần ở Tiếp nhận giữ nguyên intent cũ.
-  for (const q of ['đổi phòng khám', 'đổi PK']) {
+  for (const q of ['đổi phòng khám khi chưa khám', 'đổi PK khi chưa khám']) {
     const r = api.chatbotAnswerDetailed(q);
     assert.strictEqual(r.intent?.id, 'doi-phong-cong', `${q} -> ${r.intent?.id}`);
     pass++;

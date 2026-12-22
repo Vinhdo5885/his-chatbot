@@ -145,13 +145,13 @@ const bubbleText = (el) => [el.innerHTML || '', ...el.all().map((e) => e.textCon
   }
   for (const d of ['extension', 'edge', 'coccoc']) {
     const m = JSON.parse(fs.readFileSync(path.join(ROOT, d, 'manifest.json'), 'utf8'));
-    t(`${d} manifest 1.9.61-test`, m.version === '1.9.61' && m.version_name === '1.9.61-test', m.version);
+    t(`${d} manifest 1.9.65-test`, m.version === '1.9.65' && m.version_name === '1.9.65-test', m.version);
   }
   const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
-  t('version.json 1.9.61 + zipUrl cố định Chrome + sha256 asset Chrome',
-    v.version === '1.9.61'
+  t('version.json 1.9.63 + zipUrl cố định Chrome + sha256 trống (chưa ZIP)',
+    v.version === '1.9.65'
     && v.zipUrl === 'https://github.com/Vinhdo5885/his-chatbot/releases/latest/download/His-4.0-Chatbot-Chrome.zip'
-    && /^[0-9a-f]{64}$/.test(v.sha256 || ''), v.version + ' ' + v.zipUrl);
+    && v.sha256 === '', v.version + ' ' + v.zipUrl);
 
   console.log(`test-nhap-kho-1.9.60: ${pass} PASS, ${fail} FAIL`);
   process.exit(fail ? 1 : 0);
